@@ -1,0 +1,4 @@
+dataset,queries,users,encodable,base_items,update_items,candidate_coverage
+beauty,4096,2995,3097,11183,11710,1.0
+vk,4096,3772,2442,43927,52923,1.0
+yambda,4096,2641,3717,483603,550573,1.0
