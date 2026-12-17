@@ -1,0 +1,49 @@
+{
+  "job_id": "replica-smoke-01",
+  "experiment_id": "wti-01",
+  "purpose": "Independent remote deployment check only. Requires explicitly configured single-host scanner, no GPU.",
+  "target_server": "wti-replica",
+  "code_sha": "6d1cd75f67096363b035c5754073724154e9d311",
+  "environment": "frec-gpu",
+  "argv": [
+    "python",
+    "-u",
+    "experiment.py",
+    "--out",
+    "outputs/smoke",
+    "--mode",
+    "smoke",
+    "--names",
+    "beauty",
+    "vk",
+    "yambda",
+    "--seeds",
+    "2026"
+  ],
+  "resources": {
+    "gpu_count": 0,
+    "cpu": 1,
+    "ram_gb": 6,
+    "disk_gb": 3
+  },
+  "timeout_seconds": 1800,
+  "dependencies": [],
+  "seeds": [
+    2026
+  ],
+  "inputs": [
+    "checksums.txt",
+    "data/{name}.npz via prepare.py"
+  ],
+  "recovery": "Fresh isolated worktree. No automatic training retry. Reconcile and retry publication of identical saved SHA on the next scan.",
+  "export_max_bytes": 1800000,
+  "expected_outputs": [
+    "summary.json",
+    "artifacts.json"
+  ],
+  "acceptance_criteria": [
+    "All named datasets and seeds",
+    "All metrics finite, complete steps and paired denominators",
+    "4 arms through step 5"
+  ]
+}
