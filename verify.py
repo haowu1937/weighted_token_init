@@ -42,6 +42,6 @@ if __name__=='__main__':
         for f in d.iterdir():
             if f.is_file() and f.suffix in ('.npz','.pt','.json'):
                 files[str(f)]={'sha256':digest(f),'bytes':f.stat().st_size}
-    Path('/tmp/verified.json').write_text(json.dumps(result,allow_nan=False))
-    Path('/tmp/artifacts.json').write_text(json.dumps(files))
+    (Path(__import__('os').environ.get('WTI_EXPORT','/tmp'))/'verified.json').write_text(json.dumps(result,allow_nan=False))
+    (Path(__import__('os').environ.get('WTI_EXPORT','/tmp'))/'artifacts.json').write_text(json.dumps(files))
     print('verified',list(result))
