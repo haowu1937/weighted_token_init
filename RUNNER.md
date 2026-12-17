@@ -18,7 +18,7 @@ import os, json, pathlib, subprocess
 from pathlib import Path
 request=json.loads(subprocess.check_output(['git','show','origin/lab-requests:jobs/replica-smoke-01.json']))
 sha=request['code_sha']
-assert subprocess.check_output(['git','rev-parse',sha],text=True).strip()==sha
+assert sha=="6d1cd75f67096363b035c5754073724154e9d311"
 print('Pinned smoke revision',sha)
 with (Path(os.environ['WTI_STATE'])/'policy.json').open('x') as f:
     json.dump(dict(target='wti-replica',trusted_sha=[sha],environment='frec-gpu',data=str(Path('data').resolve()),timeout=1800),f)
