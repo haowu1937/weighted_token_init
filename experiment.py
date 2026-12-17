@@ -169,6 +169,8 @@ def run(name,seed,root,out,mode,device,limit=4096,bs=32):
     s=dict(np.load(sp))
     base=GR(k).to(device)
     train(base,s['old'][:int(s['b'])],d,parts[0],{},seed+1,dest/'base.pt',[10 if smoke else 5000],device,'base',bs)
+    if mode=='base':
+        return
     random_model=GR(k).to(device)
     atomic(dest/'queries.npz',{key+suffix:x for key,(a,u) in queries.items() for suffix,x in [('_target',a[:,-1]),('_user',u)]})
     for method in (ALL if mode=='full' else PILOT):
@@ -187,7 +189,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('--root',type=Path,default=Path('data'))
     p.add_argument('--out',type=Path,required=True)
-    p.add_argument('--mode',choices=['smoke','pilot','full'],required=True)
+    p.add_argument('--mode',choices=['base','smoke','pilot','full'],required=True)
     p.add_argument('--names',nargs='+',choices=list(K),default=list(K))
     p.add_argument('--seeds',type=int,nargs='+',default=[2026])
     p.add_argument('--limit',type=int,default=4096)
