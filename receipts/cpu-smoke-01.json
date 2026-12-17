@@ -1,0 +1,9 @@
+{
+  "job_id": "cpu-smoke-01",
+  "code_sha": "5b3c74ed8685321bd14b9e5e51b67e049e247534",
+  "pr": 1,
+  "result_sha": "9eba689e9d0ee026939e70d2a3b6b5739654af42",
+  "merge": "f3ec7f52e2eb703f3ec2a4370a464ee26f4a81bf",
+  "decision": "archived_failure",
+  "comment": "Beauty and VK completed. Yambda stopped before training, needs linked repair."
+}
