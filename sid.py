@@ -35,12 +35,23 @@ def rq(x,k,seed,books=None):
     return np.stack(out,1),np.stack(fitted)
 
 def suffix(s,k):
+    assert len(s)<=k**4
     key=s@np.array([k*k,k,1])
     ix=np.argsort(key,kind='stable')
     rank=np.arange(len(key))
     order=rank-np.maximum.accumulate(np.where(np.r_[True,np.diff(key[ix])!=0],rank,0))
     if order.max()>=k:
-        raise ValueError('suffix capacity exceeded')
+        # Append-only overflow. Keep every earlier address fixed, first try
+        # the next third token under this prefix, then advance the prefix.
+        occupied={}
+        result=np.empty((len(s),4),np.int64)
+        for i,v in enumerate(key.tolist()):
+            while occupied.get(v,0)>=k:
+                v=(v+1)%(k**3)
+            n=occupied.get(v,0)
+            result[i]=[v//(k*k),v//k%k,v%k,n]
+            occupied[v]=n+1
+        return result
     return np.column_stack((s,order[np.argsort(ix)]))
 
 def prepare(d,k,seed):
