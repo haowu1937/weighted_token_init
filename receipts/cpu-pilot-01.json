@@ -1,0 +1,9 @@
+{
+  "job_id": "cpu-pilot-01",
+  "code_sha": "900da5826000c27b299e80b77af8e979505ad6d1",
+  "pr": 3,
+  "result_sha": "24e1928aa70ca1389b1c441558e4cedaca81db3f",
+  "merge": "3cac177e904e581e5d11fa10e199ae1dceb8830e",
+  "decision": "accepted",
+  "comment": "All pilot checks pass. No consistent gain over Hungarian observed. Extend without tuning."
+}
