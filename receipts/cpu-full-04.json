@@ -1,0 +1,9 @@
+{
+  "job_id": "cpu-full-04",
+  "code_sha": "770b09dbb7f5abd989d71f92a64ba9b652caabc9",
+  "pr": 7,
+  "result_sha": "8125e3214f4c897cc8fa6c5475b631d21a03ac22",
+  "merge": "5bf1178afdf9ee1342207883896e16aa7f0df72e",
+  "decision": "accepted",
+  "comment": "Verified 7 paired warm starts through 5000 and 7000-step fresh baseline, common coverage, rank-level metric reconstruction and finite losses."
+}
