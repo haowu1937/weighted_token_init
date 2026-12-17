@@ -1,0 +1,9 @@
+{
+  "job_id": "cpu-smoke-02",
+  "code_sha": "900da5826000c27b299e80b77af8e979505ad6d1",
+  "pr": 2,
+  "result_sha": "3f80d1eb42440e2d550d526466ea5f0255af1300",
+  "merge": "e2ec8374b03c68741f308a5d460031caa7571271",
+  "decision": "accepted",
+  "comment": "All three CPU smoke checks passed across the two linked tasks, including rank recomputation."
+}
