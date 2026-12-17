@@ -1,0 +1,9 @@
+{
+  "job_id": "cpu-base-01",
+  "code_sha": "770b09dbb7f5abd989d71f92a64ba9b652caabc9",
+  "pr": 4,
+  "result_sha": "845c57a23b122310d7df0206722f4a7f9824ae3c",
+  "merge": "27238471b69c1c679c457e25178d0554e81e469e",
+  "decision": "accepted",
+  "comment": "Proceed to the two remaining paired seeds with frozen settings."
+}
