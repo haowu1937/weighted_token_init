@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.local/
+outputs/
+data/
+*.pt
+*.npz
+*.npy
+*.parquet
+*.log
+.env
