@@ -85,9 +85,14 @@ def adapt(root):
         line=next(l for l in p.read_text().splitlines() if 'eval_metrics = run_evaluation(' in l)
         change(p,line,'        eval_metrics = {}')
     sid=scripts/'sid-retriever'
+    shutil.copyfile(Path(__file__).with_name('beauty_beam.py'),sid/'beauty_beam.py')
     change(sid/'models.py','for k in [1, 5, 10, 20]:','for k in [10, 100, 500]:')
     for name in ('train.py','finetune_gap.py'):
         p=sid/name
+        change(p,'from models import CorrectItemsLogitsProcessorGPT, TigerGptModel',
+               'from models import TigerGptModel\nfrom beauty_beam import PrefixLogitsProcessor')
+        change(p,'logits_processor=CorrectItemsLogitsProcessorGPT(',
+               'logits_processor=PrefixLogitsProcessor(')
         change(p,'torch._inductor.config.triton.cudagraph_skip_dynamic_graphs = True',
                'from beauty_hooks import restrict, evaluate_epoch')
         change(p,'    eval_dataset = TigerEvalDataset(','''    restrict(data)
@@ -188,7 +193,7 @@ def main(job):
     from transformers import GPT2LMHeadModel
     assert torch.cuda.is_available() and torch.cuda.device_count()==1
     assert torch.cuda.mem_get_info()[0]>20*2**30
-    info=dict(host=plan.TARGET,torch=torch.__version__,cuda=torch.version.cuda,gpu=torch.cuda.get_device_name(),
+    info=dict(beam_constraint="prefix_table_v1",host=plan.TARGET,torch=torch.__version__,cuda=torch.version.cuda,gpu=torch.cuda.get_device_name(),
               transformers=transformers.__version__,python=sys.version.split()[0],upstream=plan.UPSTREAM)
     dump(out/'environment.json',info)
     repo=out.parent.parent/'official'

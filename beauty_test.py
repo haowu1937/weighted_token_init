@@ -75,6 +75,11 @@ class Beauty(unittest.TestCase):
             root=Path(d)/'paper'
             shutil.copytree(Path(os.environ['OFFICIAL_FIXTURE'])/'scripts',root/'scripts')
             br.adapt(root)
-            self.assertIn('[10, 100, 500]',(root/'scripts/sid-retriever/models.py').read_text())
+            sid=root/'scripts/sid-retriever'
+            self.assertIn('[10, 100, 500]',(sid/'models.py').read_text())
+            self.assertEqual((sid/'beauty_beam.py').read_bytes(),
+                             Path(__file__).with_name('beauty_beam.py').read_bytes())
+            for name in ('train.py','finetune_gap.py'):
+                self.assertIn('logits_processor=PrefixLogitsProcessor(', (sid/name).read_text())
 if __name__=='__main__':
     unittest.main()
