@@ -1,37 +1,53 @@
-# Optional independent Linux smoke worker
+# Independent CPU replication on Linux
 
-The completed comparisons used a controller-managed CPU workspace and the GitHub connector. This separate scanner is for a trusted, single-host replication of the smoke checks. It is not deployed by pushing this repository. Do not point another project's installed scanner at a different request schema.
+This project has two pending Git requests for a single host. The server uses the same compact CPU model, data, sampling, training and evaluation programs as the published run. It does not need a GPU. The server has to start the scanner locally once. No other project's service needs to change.
 
-On a host with authenticated Git push and GitHub CLI PR access, use a dedicated clone and an activated Python environment with requirements installed. Keep data and state on persistent storage. Only enable one scanner for a given target. Review the pinned commit before trusting it.
+## Start
+
+Choose a private persistent directory with at least 12 GiB free for setup. Use Linux x86-64 with Bash, Git, Conda, flock, 2 CPU cores and at least 8 GiB available memory. Use one host only. The lock and job IDs are local to its persistent state directory. The account needs Git push and PR creation permission. The login and Conda setup are interactive if required. The rest runs under nohup. Do not start a second copy with different state.
 
 ```bash
-git clone https://github.com/haowu1937/weighted_token_init.git
-cd weighted_token_init
-gh auth status
-export WTI_STATE="$HOME/.local/state/wti"
-mkdir -p "$WTI_STATE"
-python prepare.py --download beauty vk yambda
-python -m unittest runner_test test_wti
-python preflight.py
-python - <<'PY'
-import os, json, pathlib, subprocess
-from pathlib import Path
-request=json.loads(subprocess.check_output(['git','show','origin/lab-requests:jobs/replica-smoke-01.json']))
-sha=request['code_sha']
-assert sha=="6d1cd75f67096363b035c5754073724154e9d311"
-print('Pinned smoke revision',sha)
-with (Path(os.environ['WTI_STATE'])/'policy.json').open('x') as f:
-    json.dump(dict(target='wti-replica',trusted_sha=[sha],environment='frec-gpu',data=str(Path('data').resolve()),timeout=1800),f)
-PY
-python runner.py
+(
+  set -eu
+  umask 077
+  root="/home/shared/$USER/wti-repro"
+  mkdir -p "$root"
+  cd "$root"
+  if [ ! -d repo/.git ]; then
+    git clone https://github.com/haowu1937/weighted_token_init.git repo
+  fi
+  cd repo
+  git fetch origin main lab-requests lab-results
+  sha=$(git show origin/lab-requests:jobs/replica-study-01.json | python -c 'import json,sys; print(json.load(sys.stdin)["code_sha"])')
+  git merge-base --is-ancestor "$sha" origin/main
+  git checkout --detach "$sha"
+  bash server.sh start
+)
 ```
 
-The smoke is CPU only. Check the first scan and worker state before enabling cron. Use an absolute Python path from that environment, the absolute clone path and the same WTI_STATE. Example for the default state directory and a clone under the home directory, after substituting the interpreter path.
+Prefer the full, independently verified SHA from the controller when available. Trust the checkout before running it. The launcher installs a dedicated Python 3.12 environment and GitHub CLI in the sibling env directory. It configures HTTPS authentication in the clone. The original conda environment is left alone. No cron entry is needed. The launcher checks both manifests against the plan built into that checkout, then runs the tests. It checks out another isolated worktree for each job.
 
-```cron
-* * * * * /absolute/path/to/python "$HOME/weighted_token_init/runner.py" >> "$HOME/.local/state/wti/scan.log" 2>&1
+For offline data reuse, place **all** the original files listed in checksums.txt under repo/data before starting. Use beauty.gz, yambda.parquet and vk/00.parquet through vk/24.parquet. Otherwise the server needs HTTPS access to SNAP, Hugging Face and its download hosts. Setup needs GitHub, conda-forge, PyPI and the PyTorch CPU wheel index. It checks the raw files and verifies processed hashes against cpu-full-01. Incompatible cached files cause a failure. The launcher does not overwrite existing NPZs.
+
+## Monitor and accept
+
+```bash
+cd "/home/shared/$USER/wti-repro/repo"
+bash server.sh status
+tail -f ../state/scan.log
 ```
 
-The allowlist is deliberately restricted to the declared smoke command, one trusted SHA, one CPU and no GPU. Keep repository writers trusted. The worker checks out a detached worktree and saves its process identity in jobs/JOB/worker.json. The scanner uses a non-inherited lock and does not wait for training. A failed fetch leaves the child running. A local PAUSE file blocks new claims. A control/JOB.json file on lab-requests can set action to pause, run or cancel for that job. Timeout includes paused time. Unknown process states require manual inspection. Never relaunch against an existing claim. Failure diagnostics are bounded and full logs stay in the job directory.
+Ctrl+C stops tail. The scanner checks Git every minute after setup and backs off on errors. Logs, the local policy and worker states are in the sibling state directory. A PAUSE file in state stops new claims. Per-job control on lab-requests uses control/JOB.json with an action of pause, run or cancel. Timeout includes paused time. Only public, aggregate results go to GitHub. Worker logs, model states, inputs and ranks stay on the host.
 
-A subsequent scan saves a result commit before pushing and reconciles the result branch and PR by SHA. A matching open PR awaits controller review. New scans retry delivery only. The controller checks hashes, metrics and evidence, merges accepted PRs into lab-results and creates an immutable receipt on lab-requests. Local tests exercise Git fetch failure, a live scan, a failed subprocess and a delayed publication of a 1.2 MB result using a temporary remote and simulated GitHub CLI. A real external deployment still needs independent validation.
+1. **replica-smoke-02** replaces the optional frec-gpu smoke request for this deployment. The new target is wti-repro. The older request remains untouched and is ignored. The new smoke tests three datasets with 10 Base steps and 4 methods at steps 0 and 5, then checks rankings. A successful smoke alone cannot start the study.
+2. **Controller review** follows the real [result PR](https://github.com/haowu1937/weighted_token_init/pulls). When the log shows WAITING_FOR_ACCEPTANCE, ask the controller to review replica-smoke-02. Check request digest, actual SHA, environment, verified metrics and artifacts. Merge into lab-results and create receipts/replica-smoke-02.json on lab-requests with job_id, code_sha, result_sha (PR head), decision accepted, pr and merge. The scanner also compares the archived result tree with its saved commit. An open PR, a failed smoke or a missing receipt cannot release training. No controller is assumed to be running in the background.
+3. **replica-study-01** starts on the next eligible scan. It runs the seed-2026 pilot, verifies it, extends those checkpoints, completes seeds 2026–2028, verifies rankings and calculates all statistics. Each dataset and seed uses 5,000 Base steps, 7 warm starts through 5,000 steps and 7,000 fresh steps. The job compares all 774 curve rows to the pinned reference and reports differences without overwriting it. Numeric results may depend on CPU libraries. A complete run need not match all scores.
+4. The service stops after confirmed PR delivery for the study or a failed smoke. Ask the controller to review the study PR. Review the 24 primary means, comparison.json, tables/curves.csv, tables/effects.csv, tables/recovery.csv, tables/purity.csv and tables/matched.csv before accepting. A failed job may be archived but cannot be accepted as a successful reproduction.
+
+Local study tables are in ../state/jobs/replica-study-01/src/outputs/tables. The complete worker log is ../state/jobs/replica-study-01/log. Aggregates are copied to results/replica-study-01 on the result branch. PR creation and acceptance are separate.
+
+## Recovery
+
+Re-run bash server.sh start from the same checkout after a scanner interruption or reboot. It does not duplicate a claimed job. A stopped scanner can leave a live worker. A saved result SHA is reused after publication errors. If the machine lost a running process, inspect worker.json, supervisor.log, log, process identity and checkpoint integrity before issuing a linked recovery request. STATE_UNKNOWN does not trigger an automatic training restart. Preserve state and worktrees. Never delete claims to retry. Network failures during installation or input preparation appear in state/scan.log. Fix the cause and use the same start command. If the machine terminates user processes at logout, use a persistent login session or a site-approved service manager.
+
+Test coverage includes a local Git remote and simulated GitHub CLI, failed fetch, live scans, subprocess failure, interrupted delivery of a 1.2 MB result, request validation, receipt and archive checks and a reference comparison. Deployment requires separate evidence from the target host.

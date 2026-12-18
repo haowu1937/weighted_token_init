@@ -4,6 +4,10 @@
 
 This repository tests whether an updated token should inherit a mixture of its old sources. Results refer to the compact CPU model below. They do not establish the performance of TIGER or the original Staleness architecture.
 
+## Replicate on a Linux server
+
+Use the [single-host setup and acceptance steps](RUNNER.md) in a dedicated clone. The new requests cover smoke, pilot, all three seeds, rank verification, paired statistics and comparison to the original tables. The server run has its own output directory.
+
 ## Reproduce the comparisons
 
 Use Python 3.12 with a clean environment. The study used torch 2.6.0+cpu, numpy 2.3.5, scipy 1.17.0, scikit-learn 1.8.0, pyarrow 26.0.1 and matplotlib 3.10.8. The study used OPENBLAS_NUM_THREADS=1, OMP_NUM_THREADS=2 and torch.set_num_threads(1) during model fitting.

@@ -1,6 +1,7 @@
 """One trusted Linux host per target. Use cron or a supervisor. No runtime self-update."""
 import fcntl, hashlib, json, os, re, shutil, subprocess as sp, sys, time, signal
 from pathlib import Path
+import replica
 REPO='haowu1937/weighted_token_init'
 ROOT=Path(__file__).resolve().parent
 STATE=Path(os.environ.get('WTI_STATE',str(Path.home()/'.local/state/wti'))).resolve()
@@ -28,6 +29,10 @@ def check(m,policy):
     assert m['target_server']==policy['target']
     assert m['code_sha'] in policy['trusted_sha'] and re.fullmatch('[0-9a-f]{40}',m['code_sha'])
     assert m['environment']==policy['environment']
+    if policy['target']==replica.TARGET:
+        if not __debug__ or m!=replica.request(name,m['code_sha']):
+            raise ValueError('request does not match the pinned replication plan')
+        return
     assert m['resources']['gpu_count']==0 and m['resources']['cpu']==1
     assert 0<m['timeout_seconds']<=policy['timeout'] and m['export_max_bytes']<=1800000
     assert m['argv']==['python','-u','experiment.py','--out','outputs/smoke','--mode','smoke','--names','beauty','vk','yambda','--seeds','2026']
@@ -46,10 +51,16 @@ def worker(d):
         assert state['actual_sha']==m['code_sha']
         inputs=Path(read(STATE/'policy.json')['data']).resolve()
         os.symlink(inputs,code/'data',target_is_directory=True)
-        for stage,cmd in [('tests',[sys.executable,'test_wti.py']),
-                          ('preflight',[sys.executable,'preflight.py']),
-                          ('experiment',[sys.executable,*m['argv'][1:]]),
-                          ('verify',[sys.executable,'verify.py','smoke',*[f'outputs/smoke/{n}-2026' for n in ('beauty','vk','yambda')]])]:
+        plan=[('tests',[sys.executable,'test_wti.py']),('preflight',[sys.executable,'preflight.py'])]
+        if m.get('target_server')==replica.TARGET:
+            check(m,read(STATE/'policy.json'))
+            plan.extend(replica.stages(m))
+            assert [x for x,_ in plan]==m['stages']
+            os.environ.update(OMP_NUM_THREADS='2',MKL_NUM_THREADS='1')
+        else:
+            plan.extend([('experiment',[sys.executable,*m['argv'][1:]]),
+                         ('verify',[sys.executable,'verify.py','smoke',*[f'outputs/smoke/{n}-2026' for n in ('beauty','vk','yambda')]])])
+        for stage,cmd in plan:
             state.update(stage=stage,heartbeat=time.time())
             write(progress,state)
             with open(d/'log','ab') as log:
@@ -73,16 +84,21 @@ def worker(d):
                     state['execution']='PAUSED' if paused else 'RUNNING'
                     state['heartbeat']=time.time()
                     lines=(d/'log').read_text(errors='replace').splitlines()
-                    updates=[l for l in lines if re.fullmatch(r'(beauty|vk|yambda)-2026 (base|hungarian|max|weighted|norm) [0-9]+ [0-9.]+ (None|[0-9.e+-]+)',l)]
+                    updates=[l for l in lines if re.fullmatch(r'(beauty|vk|yambda)-202[678] (base|hungarian|max|weighted|norm|old|new|uniform|full) [0-9]+ [0-9.]+ (None|[0-9.e+-]+)',l)]
                     if updates:
-                        state.update(last_update=updates[-1],steps=sum(int(z.split()[2]) for z in updates))
+                        if state.get('last_update')!=updates[-1]:
+                            state['last_progress']=time.time()
+                        state.update(last_update=updates[-1],steps=sum({tuple(z.split()[:2]):int(z.split()[2]) for z in updates}.values()))
                     write(progress,state)
                     time.sleep(2)
                 state['exit_code']=p.wait()
                 if state['exit_code'] or 'stop_reason' in state:
                     raise RuntimeError(stage)
+                if stage=='verify_pilot':
+                    (d/'verified.json').replace(d/'pilot.json')
+                state.setdefault('completed',[]).append(stage)
         state['execution']='COMPLETED'
-        state['steps']=90
+        state['steps']=423000 if d.name==replica.STUDY else 90
     except Exception as exc:
         state.update(execution='FAILED',error_type=type(exc).__name__)
         if hasattr(exc,'returncode'): state['exit_code']=exc.returncode
@@ -102,14 +118,19 @@ def publish(d,m,s):
         public={k:v for k,v in s.items() if k not in ('pid','child','child_start','start_id')}
         public['request_sha256']=hashlib.sha256((d/'request.json').read_bytes()).hexdigest()
         write(dest/'status.json',public)
-        for a,b in [('request','request'),('verified','summary'),('artifacts','artifacts')]:
+        for a,b in [('request','request'),('verified','summary'),('artifacts','artifacts'),
+                    ('pilot','pilot'),('comparison','comparison'),('environment','environment')]:
             src=d/(a+'.json')
             if src.is_file(): shutil.copyfile(src,dest/(b+'.json'))
+        if d.name==replica.STUDY and s['execution']=='COMPLETED':
+            (dest/'tables').mkdir(exist_ok=True)
+            for name in [x+'.csv' for x in replica.TABLES]+['curves.svg']:
+                shutil.copyfile(d/'src'/'outputs'/'tables'/name,dest/'tables'/name)
         if s['execution']=='FAILED':
             lines=(d/'log').read_text(errors='replace').splitlines()
             safe=[re.sub(r'File ".*?/([^/"]+\.py)"',r'File "\1"',l) for l in lines if re.match(r'^  File ".+\.py", line \d+|^\w+Error:',l)]
             (dest/'diagnostics.txt').write_text('\n'.join(l.split(':',1)[0] if not l.startswith('  File') else l[:140] for l in safe[-20:]))
-        if sum(x.stat().st_size for x in dest.iterdir())>m['export_max_bytes']:
+        if sum(x.stat().st_size for x in dest.rglob('*') if x.is_file())>m['export_max_bytes']:
             raise ValueError('oversize')
         git('add','--','results/'+d.name,cwd=path)
         if git('status','--porcelain',cwd=path):
@@ -122,9 +143,38 @@ def publish(d,m,s):
     if not prs:
         if not remote: git('push','origin',sha+':refs/heads/'+branch)
         run('gh','pr','create','--repo',REPO,'--head',branch,'--base','lab-results','--title','Task result: '+d.name,'--body','Aggregate verification only. Review before accepting.')
+        print(d.name,'PR created. Waiting for review.')
         return
     if prs[0]['headRefOid']!=sha or prs[0]['state']=='CLOSED': raise ValueError('inspect PR')
     write(d/'delivered.json',prs[0])
+    print(d.name,prs[0].get('url'),s['execution'])
+
+def accepted(dep,ref,entries):
+    receipt='receipts/'+dep+'.json'
+    d=STATE/'jobs'/dep
+    if receipt not in entries or not (d/'delivered.json').exists():
+        return False
+    rec=json.loads(git('show',ref+':'+receipt))
+    status=read(d/'worker.json')
+    if not (rec.get('job_id')==dep and rec.get('decision')=='accepted'
+            and status['execution']=='COMPLETED' and rec.get('code_sha')==status['actual_sha']
+            and rec.get('result_sha')==(d/'sha').read_text()):
+        return False
+    path='results/'+dep
+    return git('rev-parse','origin/lab-results:'+path)==git('rev-parse',rec['result_sha']+':'+path)
+
+def available(m):
+    r=m['resources']
+    if shutil.disk_usage(STATE).free<r['disk_gb']*2**30:
+        return False
+    if m['target_server']!=replica.TARGET:
+        return True
+    kb=int(re.search(r'MemAvailable:\s+(\d+)',Path('/proc/meminfo').read_text())[1])
+    mem=kb*1024
+    cg=Path('/sys/fs/cgroup')
+    if (cg/'memory.max').exists() and (cg/'memory.max').read_text().strip()!='max':
+        mem=min(mem,int((cg/'memory.max').read_text())-int((cg/'memory.current').read_text()))
+    return mem>=r['ram_gb']*2**30 and len(os.sched_getaffinity(0))>=r['cpu']
 
 def scan():
     policy=read(STATE/'policy.json')
@@ -160,7 +210,8 @@ def reconcile(policy):
             print(d.name,s['execution'],s.get('last_update'))
     if busy or (STATE/'PAUSE').exists(): return
     for job in sorted(entries):
-        if not re.fullmatch('jobs/[a-z0-9-]+.json',job): continue
+        if not re.fullmatch(r'jobs/[a-z0-9-]+\.json',job): continue
+        if policy['target']==replica.TARGET and Path(job).stem not in (replica.SMOKE,replica.STUDY): continue
         raw=git('show',ref+':'+job)+'\n'
         m=json.loads(raw)
         if m['target_server']!=policy['target']: continue
@@ -168,10 +219,18 @@ def reconcile(policy):
         d=STATE/'jobs'/m['job_id']
         assert job=='jobs/'+d.name+'.json'
         if d.exists() or 'receipts/'+d.name+'.json' in entries: continue
+        if any(not accepted(dep,ref,entries) for dep in m['dependencies']):
+            print(d.name,'WAITING_FOR_ACCEPTANCE',m['dependencies'])
+            continue
+        ctl='control/'+d.name+'.json'
+        if ctl in entries and json.loads(git('show',ref+':'+ctl))['action']!='run': continue
         git('merge-base','--is-ancestor',m['code_sha'],'origin/main')
-        if shutil.disk_usage(STATE).free<3*2**30: return
+        if not available(m):
+            print(d.name,'WAITING_FOR_RESOURCES',m['resources'])
+            return
         d.mkdir()
         (d/'request.json').write_text(raw)
+        print(d.name,'CLAIMED',m['code_sha'])
         with open(d/'supervisor.log','ab') as log:
             sp.Popen([sys.executable,__file__,'worker',d.name],start_new_session=True,close_fds=True,stdin=sp.DEVNULL,stdout=log,stderr=log)
         return
