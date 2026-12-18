@@ -1,0 +1,6 @@
+{
+  "job_id": "beauty-letter-s45-01",
+  "action": "cancel",
+  "superseded_by": "beauty-letter-s45-02",
+  "reason": "Unclaimed v1 seed. Use only its linked constrained-beam replacement."
+}

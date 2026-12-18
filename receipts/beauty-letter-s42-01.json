@@ -1,0 +1,11 @@
+{
+  "job_id": "beauty-letter-s42-01",
+  "code_sha": "442cf9208b39c6a0a172fbee7d1571066524fc9d",
+  "request_sha256": "a76f0e54f6ab80d9f48b796a2d666fae113e52dd2b8b55290a81b3bafe1b20d4",
+  "result_sha": "51b471e7c02b4572b340870cdef7325002a09ebe",
+  "pr": 10,
+  "merge": "0ae5e1ac3666c27b9d78fbb52502254e7acaedbf",
+  "decision": "failed_archived",
+  "recovery": "beauty-letter-s42-02",
+  "comment": "No score accepted. LETTER-7 exceeded suffix capacity. Operator confirmed one group of 531 items, 8 seen and 523 unseen. Preserve all artifacts."
+}
