@@ -1,0 +1,39 @@
+{
+  "schema": 3,
+  "job_id": "prm-smoke-001",
+  "experiment_id": "link_smoke",
+  "target_server": "aistar-server2",
+  "environment": "frec-gpu",
+  "code_sha": "221abaabbb7dd72785c98d0e234f81662ed1d12a",
+  "argv": [
+    "python",
+    "-u",
+    "experiments/link_smoke.py"
+  ],
+  "resources": {
+    "cpu": 1,
+    "ram_gb": 1,
+    "disk_gb": 1,
+    "gpu_count": 0,
+    "gpu_memory_gb": 0
+  },
+  "dependencies": [],
+  "inputs": [],
+  "timeout_seconds": 60,
+  "expected_outputs": [
+    "summary.json"
+  ],
+  "metrics": [
+    "checks_passed",
+    "training_steps"
+  ],
+  "acceptance_criteria": [
+    "Verify exact SHA, matching request digest and heartbeat",
+    "Exactly one check, zero training steps, no GPU"
+  ],
+  "recovery": {
+    "mode": "new_id_only",
+    "parent": null
+  },
+  "export_max_bytes": 128000
+}
