@@ -1,0 +1,56 @@
+{
+  "job_id": "replica-smoke-02",
+  "experiment_id": "wti-01",
+  "target_server": "wti-repro",
+  "code_sha": "c7eca817f5112cba4fd914c6cccad2587e3cbfdb",
+  "environment": "wti-cpu-py312",
+  "resources": {
+    "cpu": 2,
+    "gpu_count": 0,
+    "ram_gb": 8,
+    "disk_gb": 4
+  },
+  "timeout_seconds": 3600,
+  "export_max_bytes": 1800000,
+  "purpose": "Replacement for replica-smoke-01 on a separate pinned CPU environment",
+  "dependencies": [],
+  "seeds": [
+    2026
+  ],
+  "inputs": [
+    "checksums.txt",
+    "data/{beauty,vk,yambda}.npz checked against cpu-full-01"
+  ],
+  "argv": [
+    "python",
+    "-u",
+    "experiment.py",
+    "--out",
+    "outputs/smoke",
+    "--mode",
+    "smoke",
+    "--names",
+    "beauty",
+    "vk",
+    "yambda",
+    "--seeds",
+    "2026"
+  ],
+  "stages": [
+    "tests",
+    "preflight",
+    "inputs",
+    "experiment",
+    "verify"
+  ],
+  "expected_outputs": [
+    "summary.json",
+    "artifacts.json",
+    "environment.json"
+  ],
+  "recovery": "One host only. Preserve run after interruptions. Inspect process and checkpoints before explicit recovery. Retry delivery of saved commit only.",
+  "acceptance_criteria": [
+    "Exact SHA and processed data hashes, complete rank checks and finite CE",
+    "3 datasets x 4 arms through step 5"
+  ]
+}

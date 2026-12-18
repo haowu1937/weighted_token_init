@@ -1,0 +1,71 @@
+{
+  "job_id": "replica-study-01",
+  "experiment_id": "wti-01",
+  "target_server": "wti-repro",
+  "code_sha": "c7eca817f5112cba4fd914c6cccad2587e3cbfdb",
+  "environment": "wti-cpu-py312",
+  "resources": {
+    "cpu": 2,
+    "gpu_count": 0,
+    "ram_gb": 8,
+    "disk_gb": 4
+  },
+  "timeout_seconds": 86400,
+  "export_max_bytes": 1800000,
+  "purpose": "Repeat pilot, extend to full study, verify ranks and reproduce published statistics",
+  "dependencies": [
+    "replica-smoke-02"
+  ],
+  "seeds": [
+    2026,
+    2027,
+    2028
+  ],
+  "inputs": [
+    "checksums.txt",
+    "data/{beauty,vk,yambda}.npz checked against cpu-full-01"
+  ],
+  "argv": [
+    "python",
+    "-u",
+    "experiment.py",
+    "--out",
+    "outputs/study",
+    "--mode",
+    "full",
+    "--names",
+    "beauty",
+    "vk",
+    "yambda",
+    "--seeds",
+    "2026",
+    "2027",
+    "2028"
+  ],
+  "stages": [
+    "tests",
+    "preflight",
+    "inputs",
+    "pilot",
+    "verify_pilot",
+    "experiment",
+    "verify",
+    "analyze",
+    "matched",
+    "compare"
+  ],
+  "expected_outputs": [
+    "summary.json",
+    "artifacts.json",
+    "environment.json",
+    "pilot.json",
+    "comparison.json",
+    "tables/*.csv",
+    "tables/curves.svg"
+  ],
+  "recovery": "One host only. Preserve run after interruptions. Inspect process and checkpoints before explicit recovery. Retry delivery of saved commit only.",
+  "acceptance_criteria": [
+    "Exact SHA and processed data hashes, complete rank checks and finite CE",
+    "3 verified pilots, 9 Base runs, 63 warm arms to 5000 and 9 fresh to 7000. Compare 774 curve rows to reference and report deviations."
+  ]
+}
