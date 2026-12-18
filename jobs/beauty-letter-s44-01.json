@@ -1,0 +1,61 @@
+{
+  "job_id": "beauty-letter-s44-01",
+  "experiment_id": "beauty-letter-table2-v1",
+  "purpose": "Reproduce Table 2 Beauty collaborative baselines",
+  "target_server": "aistar-server2",
+  "code_sha": "442cf9208b39c6a0a172fbee7d1571066524fc9d",
+  "environment": "frec-gpu+beauty-venv",
+  "argv": [
+    "python",
+    "-u",
+    "beauty_run.py",
+    "beauty-letter-s44-01"
+  ],
+  "resources": {
+    "gpu_count": 1,
+    "gpu_memory_gb": 22,
+    "cpu": 2,
+    "ram_gb": 8,
+    "disk_gb": 6,
+    "device": "one operator-assigned GPU, no sharing"
+  },
+  "timeout_seconds": 86400,
+  "export_max_bytes": 128000,
+  "dependencies": [
+    "beauty-letter-smoke-01"
+  ],
+  "budget_source": "beauty-letter-s42-01",
+  "upstream": "iskbaga/semantic-id-alignment@133692ecd4ebf27f4d925a261952f8f6dec5d41c",
+  "seeds": [
+    44
+  ],
+  "inputs": [
+    "BEAUTY_RAW (reviews_Beauty_5.json.gz)",
+    "e5925ec99023f1dc9c7d3dff7ef34cfeacd40d1b981b5525e1e4ba9c8abc18fe"
+  ],
+  "methods": [
+    "ft-old",
+    "ft-new",
+    "hungarian",
+    "full"
+  ],
+  "beam": 500,
+  "cutoffs": [
+    10,
+    100,
+    500
+  ],
+  "blocks": "1-8 / 9 / 10 (all eligible users)",
+  "expected_outputs": [
+    "summary.json",
+    "environment.json",
+    "artifacts.json",
+    "status.json"
+  ],
+  "recovery": "Keep job state, stage logs and checkpoints. Never replay a claim. Use a linked recovery ID after inspecting failure.",
+  "acceptance_criteria": [
+    "Pinned official code, CUDA and 198502 interactions, 22363 users, 12101 items",
+    "Four arms with identical eligible user and target fingerprint, finite Recall and nDCG at all three cutoffs",
+    "Smoke is excluded from paper metrics. Review gaps against Table 2 without selecting by test recall."
+  ]
+}
