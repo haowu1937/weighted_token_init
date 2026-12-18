@@ -1,0 +1,10 @@
+{
+  "job_id": "beauty-letter-smoke-01",
+  "code_sha": "442cf9208b39c6a0a172fbee7d1571066524fc9d",
+  "request_sha256": "518efdd615d01a91c06c26c58af8accd252cd4db5fb19eae341dc679ab4447b5",
+  "result_sha": "d5fb9f5c98478f69746fcbdd7098173360484992",
+  "decision": "accepted",
+  "pr": 9,
+  "merge": "3bddd177c88448b2237fb58f622c155aff61adab",
+  "comment": "GPU validation only. Confirmed upstream and Beauty hashes, 198502 events, 22363 users, 12101 items, 10 completed stages, 20 artifact entries including 9 checkpoints, and finite Recall/nDCG at 10/100/500 for four arms on identical histories and targets (8 users, 22 targets). Exclude smoke scores from Table 2. Release the existing 42–51 LETTER baseline queue only. Seed 42 selects epoch budgets on validation."
+}
