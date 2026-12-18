@@ -1,0 +1,10 @@
+{
+  "job_id": "beauty-letter-s42-02",
+  "code_sha": "0fafc68b7ba10a6f6d5c88966fb97b276f87b5bf",
+  "request_sha256": "6307177f75d4d0cbc6c8f4e5dbd5d85aa47d61822f6609bd584be52d3e286bba",
+  "result_sha": "6da18331958e4aa29eeb2a2d121bf9d9c66f0c7a",
+  "decision": "accepted",
+  "pr": 11,
+  "merge": "d859290c15400b23b50b04fa73a9b45c8b4b7ac2",
+  "comment": "Recovery verified. Beam parity passed, constrained beam 500, original base validation retained, 19 unseen LETTER-7 assignments moved, no seen or LETTER-8 changes. Four matching evaluation fingerprints, 4722 users, 10952 targets, 21 artifact records. Freeze base/ft/full epochs 20/16/20. One seed only. Keep the existing queue."
+}
