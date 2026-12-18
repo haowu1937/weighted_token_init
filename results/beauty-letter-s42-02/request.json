@@ -1,0 +1,69 @@
+{
+  "job_id": "beauty-letter-s42-02",
+  "experiment_id": "beauty-letter-table2-v2",
+  "supersedes": "beauty-letter-s42-01",
+  "beam_constraint": "prefix_table_v1",
+  "collision_policy": "preserve seen triples, reassign only overflow unseen by third-centroid cost",
+  "purpose": "Recover failed seed 42 from verified artifacts",
+  "target_server": "aistar-server2",
+  "code_sha": "0fafc68b7ba10a6f6d5c88966fb97b276f87b5bf",
+  "environment": "frec-gpu+beauty-venv",
+  "argv": [
+    "python",
+    "-u",
+    "beauty_run.py",
+    "beauty-letter-s42-02"
+  ],
+  "resources": {
+    "gpu_count": 1,
+    "gpu_memory_gb": 22,
+    "cpu": 2,
+    "ram_gb": 8,
+    "disk_gb": 6,
+    "device": "one operator-assigned GPU, no sharing"
+  },
+  "timeout_seconds": 86400,
+  "export_max_bytes": 128000,
+  "dependencies": [
+    "beauty-letter-smoke-01"
+  ],
+  "budget_source": "beauty-letter-s42-02",
+  "upstream": "iskbaga/semantic-id-alignment@133692ecd4ebf27f4d925a261952f8f6dec5d41c",
+  "seeds": [
+    42
+  ],
+  "inputs": [
+    "BEAUTY_RAW (reviews_Beauty_5.json.gz)",
+    "e5925ec99023f1dc9c7d3dff7ef34cfeacd40d1b981b5525e1e4ba9c8abc18fe",
+    "beauty-letter-s42-01",
+    "a76f0e54f6ab80d9f48b796a2d666fae113e52dd2b8b55290a81b3bafe1b20d4",
+    "51b471e7c02b4572b340870cdef7325002a09ebe",
+    "select-base.json, LETTER-8 mappings, LETTER-7 raw assignments and checkpoint"
+  ],
+  "methods": [
+    "ft-old",
+    "ft-new",
+    "hungarian",
+    "full"
+  ],
+  "beam": 500,
+  "cutoffs": [
+    10,
+    100,
+    500
+  ],
+  "blocks": "1-8 / 9 / 10 (all eligible users)",
+  "expected_outputs": [
+    "summary.json",
+    "environment.json",
+    "artifacts.json",
+    "status.json"
+  ],
+  "recovery": "Keep job state, stage logs and checkpoints. Never replay a claim. Use a linked recovery ID after inspecting failure.",
+  "acceptance_criteria": [
+    "Pinned official code, CUDA and 198502 interactions, 22363 users, 12101 items",
+    "Four arms with identical eligible user and target fingerprint, finite Recall and nDCG at all three cutoffs",
+    "Constrained decoding with beam 500, zero moved seen triples, shared validation budgets",
+    "Seed 42 must pass decoder parity and preserve LETTER-8 while moving 19 unseen LETTER-7 triples"
+  ]
+}
