@@ -1,0 +1,17 @@
+{
+  "job": "beauty-letter-smoke-01",
+  "actual_sha": "442cf9208b39c6a0a172fbee7d1571066524fc9d",
+  "execution": "RUNNING",
+  "started": 1797589362.55505,
+  "heartbeat": 1797589426.4177403,
+  "last_update": {
+    "stage": "sasrec-8",
+    "completed": [
+      "sasrec-7",
+      "letter-7",
+      "base"
+    ],
+    "time": 1797589425.1626644
+  },
+  "request_sha256": "518efdd615d01a91c06c26c58af8accd252cd4db5fb19eae341dc679ab4447b5"
+}
