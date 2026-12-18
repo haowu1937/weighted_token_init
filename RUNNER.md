@@ -1,3 +1,5 @@
+> **Retired CPU queue.** The three replica requests were cancelled. For the current AI*2 experiment use [Beauty baseline deployment](BEAUTY.md). The commands below are historical and require the former request branch.
+
 # Independent CPU replication on Linux
 
 This project has two pending Git requests for a single host. The server uses the same compact CPU model, data, sampling, training and evaluation programs as the published run. It does not need a GPU. The server has to start the scanner locally once. No other project's service needs to change.

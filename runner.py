@@ -2,6 +2,7 @@
 import fcntl, hashlib, json, os, re, shutil, subprocess as sp, sys, time, signal
 from pathlib import Path
 import replica
+import beauty_plan as beauty
 REPO='haowu1937/weighted_token_init'
 ROOT=Path(__file__).resolve().parent
 STATE=Path(os.environ.get('WTI_STATE',str(Path.home()/'.local/state/wti'))).resolve()
@@ -29,6 +30,10 @@ def check(m,policy):
     assert m['target_server']==policy['target']
     assert m['code_sha'] in policy['trusted_sha'] and re.fullmatch('[0-9a-f]{40}',m['code_sha'])
     assert m['environment']==policy['environment']
+    if policy['target']==beauty.TARGET:
+        if not __debug__ or m!=beauty.request(name,m['code_sha']):
+            raise ValueError('unexpected Beauty request')
+        return
     if policy['target']==replica.TARGET:
         if not __debug__ or m!=replica.request(name,m['code_sha']):
             raise ValueError('request does not match the pinned replication plan')
@@ -52,7 +57,18 @@ def worker(d):
         inputs=Path(read(STATE/'policy.json')['data']).resolve()
         os.symlink(inputs,code/'data',target_is_directory=True)
         plan=[('tests',[sys.executable,'test_wti.py']),('preflight',[sys.executable,'preflight.py'])]
-        if m.get('target_server')==replica.TARGET:
+        gpu_job=m.get('target_server')==beauty.TARGET
+        gpu=''
+        if gpu_job:
+            policy=read(STATE/'policy.json')
+            check(m,policy)
+            gpu=policy['device']
+            if not beauty.gpu_ready(gpu):
+                raise RuntimeError('GPU became busy')
+            os.environ['BEAUTY_RAW']=policy['data']
+            state.pop('steps',None)
+            plan=[('beauty',[sys.executable,*m['argv'][1:]])]
+        elif m.get('target_server')==replica.TARGET:
             check(m,read(STATE/'policy.json'))
             plan.extend(replica.stages(m))
             assert [x for x,_ in plan]==m['stages']
@@ -64,26 +80,29 @@ def worker(d):
             state.update(stage=stage,heartbeat=time.time())
             write(progress,state)
             with open(d/'log','ab') as log:
-                p=sp.Popen(cmd,cwd=code,stdout=log,stderr=log,start_new_session=True,env={**os.environ,'WTI_EXPORT':str(d),'CUDA_VISIBLE_DEVICES':''})
+                p=sp.Popen(cmd,cwd=code,stdout=log,stderr=log,start_new_session=True,env={**os.environ,'WTI_EXPORT':str(d),'CUDA_VISIBLE_DEVICES':gpu})
                 state.update(child=p.pid,child_start=identity(p.pid))
                 paused=False
                 while p.poll() is None:
                     action=(d/'action').read_text().strip() if (d/'action').exists() else 'run'
                     if action=='cancel' or time.time()-state['started']>m['timeout_seconds']:
-                        if paused: p.send_signal(signal.SIGCONT)
-                        p.terminate()
+                        if paused: os.killpg(p.pid,signal.SIGCONT)
+                        os.killpg(p.pid,signal.SIGTERM)
                         try: p.wait(timeout=15)
                         except sp.TimeoutExpired:
-                            p.kill()
+                            os.killpg(p.pid,signal.SIGKILL)
                             p.wait()
                         state['stop_reason']='cancel' if action=='cancel' else 'timeout'
                         break
                     if (action=='pause')!=paused:
                         paused=not paused
-                        p.send_signal(signal.SIGSTOP if paused else signal.SIGCONT)
+                        os.killpg(p.pid,signal.SIGSTOP if paused else signal.SIGCONT)
                     state['execution']='PAUSED' if paused else 'RUNNING'
                     state['heartbeat']=time.time()
-                    lines=(d/'log').read_text(errors='replace').splitlines()
+                    if gpu_job and (d/'progress.json').is_file():
+                        progress_info=read(d/'progress.json')
+                        state.update(last_update=progress_info,last_progress=progress_info['time'])
+                    lines=[] if gpu_job else (d/'log').read_text(errors='replace').splitlines()
                     updates=[l for l in lines if re.fullmatch(r'(beauty|vk|yambda)-202[678] (base|hungarian|max|weighted|norm|old|new|uniform|full) [0-9]+ [0-9.]+ (None|[0-9.e+-]+)',l)]
                     if updates:
                         if state.get('last_update')!=updates[-1]:
@@ -98,7 +117,13 @@ def worker(d):
                     (d/'verified.json').replace(d/'pilot.json')
                 state.setdefault('completed',[]).append(stage)
         state['execution']='COMPLETED'
-        state['steps']=423000 if d.name==replica.STUDY else 90
+        if gpu_job:
+            summary=read(d/'verified.json')
+            assert summary['job']==d.name and set(summary['metrics'])==set(beauty.REFERENCE)
+            state.pop('steps',None)
+            state['completed_stages']=summary['stages']
+        else:
+            state['steps']=423000 if d.name==replica.STUDY else 90
     except Exception as exc:
         state.update(execution='FAILED',error_type=type(exc).__name__)
         if hasattr(exc,'returncode'): state['exit_code']=exc.returncode
@@ -138,6 +163,11 @@ def publish(d,m,s):
         (d/'sha').write_text(git('rev-parse','HEAD',cwd=path))
     sha=(d/'sha').read_text()
     remote=git('ls-remote','--heads','origin','refs/heads/'+branch)
+    if m.get('target_server')==beauty.TARGET and os.environ.get('BEAUTY_DELIVERY')=='branch':
+        if remote and remote.split()[0]!=sha: raise ValueError('remote mismatch')
+        if not remote: git('push','origin',sha+':refs/heads/'+branch)
+        write(d/'delivered.json',dict(state='BRANCH',headRefOid=sha))
+        return
     prs=json.loads(run('gh','pr','list','--repo',REPO,'--base','lab-results','--head',branch,'--state','all','--json','state,url,headRefOid'))
     if len(prs)>1 or (remote and remote.split()[0]!=sha): raise ValueError('remote mismatch')
     if not prs:
@@ -167,7 +197,9 @@ def available(m):
     r=m['resources']
     if shutil.disk_usage(STATE).free<r['disk_gb']*2**30:
         return False
-    if m['target_server']!=replica.TARGET:
+    if m['target_server']==beauty.TARGET:
+        if not beauty.gpu_ready(read(STATE/'policy.json')['device']): return False
+    elif m['target_server']!=replica.TARGET:
         return True
     kb=int(re.search(r'MemAvailable:\s+(\d+)',Path('/proc/meminfo').read_text())[1])
     mem=kb*1024
@@ -198,6 +230,7 @@ def reconcile(policy):
         s=read(d/'worker.json')
         if s['execution'] in ('COMPLETED','FAILED'):
             publish(d,read(d/'request.json'),s)
+            if not (d/'delivered.json').exists(): busy=True
         else:
             busy=True
             if identity(s['pid'])!=s['start_id']:
@@ -208,10 +241,16 @@ def reconcile(policy):
                 action=json.loads(git('show',ref+':'+ctl))['action']
                 if action in ('pause','run','cancel'): (d/'action').write_text(action)
             print(d.name,s['execution'],s.get('last_update'))
+            if policy.get('target')==beauty.TARGET and d.name in beauty.JOBS:
+                try:
+                    beauty.publish_progress(d,s,git)
+                except Exception as exc:
+                    print('progress publication failed',type(exc).__name__)
     if busy or (STATE/'PAUSE').exists(): return
     for job in sorted(entries):
         if not re.fullmatch(r'jobs/[a-z0-9-]+\.json',job): continue
         if policy['target']==replica.TARGET and Path(job).stem not in (replica.SMOKE,replica.STUDY): continue
+        if policy['target']==beauty.TARGET and Path(job).stem not in beauty.JOBS: continue
         raw=git('show',ref+':'+job)+'\n'
         m=json.loads(raw)
         if m['target_server']!=policy['target']: continue
@@ -219,6 +258,11 @@ def reconcile(policy):
         d=STATE/'jobs'/m['job_id']
         assert job=='jobs/'+d.name+'.json'
         if d.exists() or 'receipts/'+d.name+'.json' in entries: continue
+        if policy['target']==beauty.TARGET:
+            if not beauty.allowed(d.name,STATE,read): continue
+            if any((x/'worker.json').exists() and read(x/'worker.json')['execution']=='FAILED' for x in (STATE/'jobs').iterdir()):
+                print('Inspect failed Beauty job before starting more work')
+                return
         if any(not accepted(dep,ref,entries) for dep in m['dependencies']):
             print(d.name,'WAITING_FOR_ACCEPTANCE',m['dependencies'])
             continue
