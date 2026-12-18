@@ -1,0 +1,35 @@
+{
+  "job": "beauty-letter-smoke-01",
+  "started": 1797589362.55505,
+  "stage": "beauty",
+  "execution": "COMPLETED",
+  "actual_sha": "442cf9208b39c6a0a172fbee7d1571066524fc9d",
+  "heartbeat": 1797589546.596425,
+  "last_update": {
+    "stage": "full",
+    "epoch": 1,
+    "steps": 78,
+    "loss": 9.053855223533434,
+    "time": 1797589542.2827268,
+    "users_scored": 4
+  },
+  "last_progress": 1797589542.2827268,
+  "exit_code": 0,
+  "completed": [
+    "beauty"
+  ],
+  "completed_stages": [
+    "sasrec-7",
+    "letter-7",
+    "base",
+    "sasrec-8",
+    "letter-8",
+    "subset",
+    "ft-old",
+    "ft-new",
+    "hungarian",
+    "full"
+  ],
+  "ended": 1797589548.5991452,
+  "request_sha256": "518efdd615d01a91c06c26c58af8accd252cd4db5fb19eae341dc679ab4447b5"
+}
