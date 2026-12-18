@@ -1,0 +1,21 @@
+[Unit]
+Description=WTI permanent Git experiment scanner
+After=network-online.target
+StartLimitIntervalSec=0
+ConditionPathExists=!/home/shared/hao/wti-beauty/state/permanent.disabled
+
+[Service]
+Type=simple
+ExecStart=/bin/bash /home/shared/hao/wti-beauty/state/runnerctl serve
+Restart=always
+RestartSec=20
+# Worker supervisors have independent persistent identities and deadlines.
+KillMode=process
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

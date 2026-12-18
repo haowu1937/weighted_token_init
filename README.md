@@ -4,9 +4,9 @@
 
 This repository tests whether an updated token should inherit a mixture of its old sources. Results refer to the compact CPU model below. They do not establish the performance of TIGER or the original Staleness architecture.
 
-## Replicate on a Linux server
+## AI*2 operations
 
-Use the [single-host setup and acceptance steps](RUNNER.md) in a dedicated clone. The new requests cover smoke, pilot, all three seeds, rank verification, paired statistics and comparison to the original tables. The server run has its own output directory.
+Use the [permanent runner installation and rollback guide](RUNNER.md) and the [Git protocol, section 10](GIT_REMOTE_RUNNER_PROTOCOL.md#10-wti-permanent-runner-v3). The [Beauty v2 study](BEAUTY.md) must finish on its current checkout before the scanner switches. The retired CPU queue is historical. The only v3 commissioning job is a zero-training CPU smoke. See [local tests and outstanding checks](ops/TEST_RESULTS.md).
 
 ## Reproduce the comparisons
 

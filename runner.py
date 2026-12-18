@@ -141,30 +141,37 @@ def publish(d,m,s):
             git('worktree','add','--detach',str(path),'origin/lab-results')
         dest=path/'results'/d.name
         dest.mkdir(exist_ok=True,parents=True)
-        public={k:v for k,v in s.items() if k not in ('pid','child','child_start','start_id')}
-        public['request_sha256']=hashlib.sha256((d/'request.json').read_bytes()).hexdigest()
-        write(dest/'status.json',public)
-        for a,b in [('request','request'),('verified','summary'),('artifacts','artifacts'),
-                    ('recovery','recovery'),('pilot','pilot'),('comparison','comparison'),('environment','environment')]:
-            src=d/(a+'.json')
-            if src.is_file(): shutil.copyfile(src,dest/(b+'.json'))
-        if d.name==replica.STUDY and s['execution']=='COMPLETED':
-            (dest/'tables').mkdir(exist_ok=True)
-            for name in [x+'.csv' for x in replica.TABLES]+['curves.svg']:
-                shutil.copyfile(d/'src'/'outputs'/'tables'/name,dest/'tables'/name)
-        if s['execution']=='FAILED':
-            lines=(d/'log').read_text(errors='replace').splitlines()
-            safe=[re.sub(r'File ".*?/([^/"]+\.py)"',r'File "\1"',l) for l in lines if re.match(r'^  File ".+\.py", line \d+|^\w+Error:',l)]
-            (dest/'diagnostics.txt').write_text('\n'.join(l.split(':',1)[0] if not l.startswith('  File') else l[:140] for l in safe[-20:]))
+        if m.get('schema')==3:
+            from permanent import export_bundle
+            export_bundle(d,m,s,dest)
+        else:
+            public={k:v for k,v in s.items() if k not in ('pid','child','child_start','start_id')}
+            public['request_sha256']=hashlib.sha256((d/'request.json').read_bytes()).hexdigest()
+            write(dest/'status.json',public)
+            for a,b in [('request','request'),('verified','summary'),('artifacts','artifacts'),
+                        ('recovery','recovery'),('pilot','pilot'),('comparison','comparison'),('environment','environment')]:
+                src=d/(a+'.json')
+                if src.is_file(): shutil.copyfile(src,dest/(b+'.json'))
+            if d.name==replica.STUDY and s['execution']=='COMPLETED':
+                (dest/'tables').mkdir(exist_ok=True)
+                for name in [x+'.csv' for x in replica.TABLES]+['curves.svg']:
+                    shutil.copyfile(d/'src'/'outputs'/'tables'/name,dest/'tables'/name)
+            if s['execution']=='FAILED':
+                lines=(d/'log').read_text(errors='replace').splitlines()
+                safe=[re.sub(r'File ".*?/([^/"]+\.py)"',r'File "\1"',l) for l in lines if re.match(r'^  File ".+\.py", line \d+|^\w+Error:',l)]
+                (dest/'diagnostics.txt').write_text('\n'.join(l.split(':',1)[0] if not l.startswith('  File') else l[:140] for l in safe[-20:]))
         if sum(x.stat().st_size for x in dest.rglob('*') if x.is_file())>m['export_max_bytes']:
             raise ValueError('oversize')
         git('add','--','results/'+d.name,cwd=path)
         if git('status','--porcelain',cwd=path):
             git('commit','-m','Deliver '+d.name,cwd=path)
-        (d/'sha').write_text(git('rev-parse','HEAD',cwd=path))
+        tmp=d/'sha.tmp'
+        tmp.write_text(git('rev-parse','HEAD',cwd=path))
+        tmp.replace(d/'sha')
     sha=(d/'sha').read_text()
     remote=git('ls-remote','--heads','origin','refs/heads/'+branch)
-    if m.get('target_server')==beauty.TARGET and os.environ.get('BEAUTY_DELIVERY')=='branch':
+    if ((m.get('schema')==3 and os.environ.get('WTI_DELIVERY')=='branch') or
+        (m.get('schema')!=3 and m.get('target_server')==beauty.TARGET and os.environ.get('BEAUTY_DELIVERY')=='branch')):
         if remote and remote.split()[0]!=sha: raise ValueError('remote mismatch')
         if not remote: git('push','origin',sha+':refs/heads/'+branch)
         write(d/'delivered.json',dict(state='BRANCH',headRefOid=sha))

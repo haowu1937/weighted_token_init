@@ -1,0 +1,18 @@
+{
+  "schema": 3,
+  "job_id": "prm-example-001",
+  "experiment_id": "example",
+  "target_server": "aistar-server2",
+  "environment": "frec-gpu",
+  "code_sha": "REPLACE_WITH_THE_FULL_MAIN_COMMIT_SHA",
+  "argv": ["python","-u","experiments/example.py","--seed=42"],
+  "resources": {"cpu":2,"ram_gb":8,"disk_gb":6,"gpu_count":1,"gpu_memory_gb":22},
+  "dependencies": ["prm-smoke-001"],
+  "inputs": ["beauty"],
+  "timeout_seconds": 86400,
+  "expected_outputs": ["summary.json"],
+  "metrics": ["recall@10","ndcg@10","users"],
+  "acceptance_criteria": ["Check input identity, seed, cohort and actual SHA", "Check expected user count and metric ranges"],
+  "recovery": {"mode":"new_id_only","parent":null},
+  "export_max_bytes": 128000
+}
