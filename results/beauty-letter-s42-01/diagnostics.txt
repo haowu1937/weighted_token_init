@@ -1,0 +1,20 @@
+  File "main.py", line 94, in decorated_main
+  File "utils.py", line 394, in _run_hydra
+  File "utils.py", line 457, in _run_app
+  File "utils.py", line 223, in run_and_report
+  File "utils.py", line 220, in run_and_report
+  File "utils.py", line 458, in <lambda>
+  File "hydra.py", line 132, in run
+  File "utils.py", line 260, in return_value
+  File "utils.py", line 186, in run_job
+  File "train.py", line 278, in main
+  File "train.py", line 231, in train_rqvae
+AssertionError
+  File "beauty_run.py", line 229, in <module>
+  File "beauty_run.py", line 204, in main
+  File "beauty_run.py", line 154, in run
+  File "beauty_run.py", line 128, in build
+  File "beauty_run.py", line 117, in launch
+  File "subprocess.py", line 526, in run
+  File "runner.py", line 115, in worker
+RuntimeError
