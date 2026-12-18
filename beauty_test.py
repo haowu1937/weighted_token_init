@@ -33,7 +33,7 @@ class Beauty(unittest.TestCase):
     def test_commands(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
-            for job in [p.SMOKE,p.FIRST,p.JOBS[2]]:
+            for job in [p.SMOKE,p.FIRST,p.JOBS[1]]:
                 out=root/job
                 out.mkdir()
                 br.dump(out/'request.json',dict(code_sha='e'*40))
@@ -61,8 +61,14 @@ class Beauty(unittest.TestCase):
                     br.dump(out/(label+'.json'),{str(e):dict(fingerprint='cohort',users=8 if smoke else 100,
                         **{'recall@10':.01,'recall@100':.02,'recall@500':.03}) for e in json.loads(env['BEAUTY_EPOCHS'])})
                 stats=dict(stages=[])
-                with patch.object(br.sp,'run',side_effect=fake), patch.object(br,'align',return_value=1):
+                with patch.object(br.sp,'run',side_effect=fake), patch.object(br,'align',return_value=1), \
+                        patch('beauty_restore.restore',return_value={'5':{'recall@500':0.1}}), \
+                        patch('beauty_restore.parity') as parity:
                     br.run(job,out,out,p.STUDIES.get(job,42),smoke,stats)
+                if job==p.FIRST:
+                    parity.assert_called_once()
+                    self.assertFalse(set(commands)&{'sasrec-7','letter-7','sasrec-8','letter-8','select-base'})
+                    self.assertEqual(stats['epochs'],dict(base=5,ft=1,full=5))
                 self.assertEqual(set(stats['metrics']),set(p.REFERENCE))
                 self.assertIn('finetune.matching_method=hungarian',commands['hungarian'])
                 self.assertIn('train.allowed_items_parts=[0,8]' if smoke else 'train.allowed_items_parts=[0,9]',commands['full'])

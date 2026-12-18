@@ -8,6 +8,7 @@ ROOT=Path(__file__).resolve().parent
 STATE=Path(os.environ.get('WTI_STATE',str(Path.home()/'.local/state/wti'))).resolve()
 os.environ.update(GIT_TERMINAL_PROMPT='0',GH_PROMPT_DISABLED='1',OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1')
 os.umask(0o077)
+POLICY='beauty-policy-v2.json' if os.getenv('BEAUTY_RECOVERY')=='1' else 'policy.json'
 
 def run(*a,cwd=ROOT):
     return sp.check_output(a,cwd=cwd,timeout=40,stderr=sp.PIPE,text=True).strip()
@@ -54,13 +55,13 @@ def worker(d):
         git('worktree','add','--detach',str(code),m['code_sha'])
         state['actual_sha']=git('rev-parse','HEAD',cwd=code)
         assert state['actual_sha']==m['code_sha']
-        inputs=Path(read(STATE/'policy.json')['data']).resolve()
+        inputs=Path(read(STATE/POLICY)['data']).resolve()
         os.symlink(inputs,code/'data',target_is_directory=True)
         plan=[('tests',[sys.executable,'test_wti.py']),('preflight',[sys.executable,'preflight.py'])]
         gpu_job=m.get('target_server')==beauty.TARGET
         gpu=''
         if gpu_job:
-            policy=read(STATE/'policy.json')
+            policy=read(STATE/POLICY)
             check(m,policy)
             gpu=policy['device']
             if not beauty.gpu_ready(gpu):
@@ -69,7 +70,7 @@ def worker(d):
             state.pop('steps',None)
             plan=[('beauty',[sys.executable,*m['argv'][1:]])]
         elif m.get('target_server')==replica.TARGET:
-            check(m,read(STATE/'policy.json'))
+            check(m,read(STATE/POLICY))
             plan.extend(replica.stages(m))
             assert [x for x,_ in plan]==m['stages']
             os.environ.update(OMP_NUM_THREADS='2',MKL_NUM_THREADS='1')
@@ -144,7 +145,7 @@ def publish(d,m,s):
         public['request_sha256']=hashlib.sha256((d/'request.json').read_bytes()).hexdigest()
         write(dest/'status.json',public)
         for a,b in [('request','request'),('verified','summary'),('artifacts','artifacts'),
-                    ('pilot','pilot'),('comparison','comparison'),('environment','environment')]:
+                    ('recovery','recovery'),('pilot','pilot'),('comparison','comparison'),('environment','environment')]:
             src=d/(a+'.json')
             if src.is_file(): shutil.copyfile(src,dest/(b+'.json'))
         if d.name==replica.STUDY and s['execution']=='COMPLETED':
@@ -198,7 +199,7 @@ def available(m):
     if shutil.disk_usage(STATE).free<r['disk_gb']*2**30:
         return False
     if m['target_server']==beauty.TARGET:
-        if not beauty.gpu_ready(read(STATE/'policy.json')['device']): return False
+        if not beauty.gpu_ready(read(STATE/POLICY)['device']): return False
     elif m['target_server']!=replica.TARGET:
         return True
     kb=int(re.search(r'MemAvailable:\s+(\d+)',Path('/proc/meminfo').read_text())[1])
@@ -209,7 +210,7 @@ def available(m):
     return mem>=r['ram_gb']*2**30 and len(os.sched_getaffinity(0))>=r['cpu']
 
 def scan():
-    policy=read(STATE/'policy.json')
+    policy=read(STATE/POLICY)
     with open(STATE/'scan.lock','w') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         reconcile(policy)
@@ -260,7 +261,12 @@ def reconcile(policy):
         if d.exists() or 'receipts/'+d.name+'.json' in entries: continue
         if policy['target']==beauty.TARGET:
             if not beauty.allowed(d.name,STATE,read): continue
-            if any((x/'worker.json').exists() and read(x/'worker.json')['execution']=='FAILED' for x in (STATE/'jobs').iterdir()):
+            previous=STATE/'jobs'/beauty.PARENT
+            if (not (previous/'delivered.json').exists() or
+                read(previous/'delivered.json')['headRefOid']!=beauty.FAILED_RESULT or
+                read(previous/'worker.json')['execution']!='FAILED'):
+                raise ValueError('Missing original failed claim')
+            if any(x!=previous and (x/'worker.json').exists() and read(x/'worker.json')['execution']=='FAILED' for x in (STATE/'jobs').iterdir()):
                 print('Inspect failed Beauty job before starting more work')
                 return
         if any(not accepted(dep,ref,entries) for dep in m['dependencies']):

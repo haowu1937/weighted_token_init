@@ -84,6 +84,18 @@ def adapt(root):
         # No intermediate access to block 10 for checkpoint/epoch selection.
         line=next(l for l in p.read_text().splitlines() if 'eval_metrics = run_evaluation(' in l)
         change(p,line,'        eval_metrics = {}')
+    # Keep the author's quantizer and training loop. Only replace the suffix allocator.
+    shutil.copyfile(Path(__file__).with_name('beauty_collision.py'),p.parent/'beauty_collision.py')
+    s=p.read_text()
+    start=s.index('    all_mapping = {}')
+    end=s.index('    with open(consts["ALL_MAPPING_PATH"]',start)
+    p.write_text(s[:start]+'''    from beauty_collision import assign
+    all_mapping, report = assign(mappings, set(train_dataset.item_ids), model.state_dict(),
+                                 cfg.training.seed_value, cfg.model.codebook_size)
+    consts["ALL_MAPPING_PATH"].with_name("collision.json").write_text(json.dumps(report))
+    print("SID allocation", report, flush=True)
+
+'''+s[end:])
     sid=scripts/'sid-retriever'
     shutil.copyfile(Path(__file__).with_name('beauty_beam.py'),sid/'beauty_beam.py')
     change(sid/'models.py','for k in [1, 5, 10, 20]:','for k in [10, 100, 500]:')
@@ -145,18 +157,21 @@ def run(job,out,root,seed,smoke,stats):
                       n if label!='full' else n-1,test)
     old=7 if smoke else 8
     new=old+1
-    build(old)
+    if job!=plan.FIRST:
+        build(old)
     if smoke:
         base_epochs=ft_epochs=1
     elif job==plan.FIRST:
         def best(curve):
             return int(max(curve,key=lambda e:(curve[e]['recall@500'],-int(e))))
-        base_grid=[5,10,15,20,25,30]
-        val=sid('select-base',8,30,base_grid,test=8)
+        import beauty_restore
+        dump(out/'progress.json',dict(stage='verify-recovery',time=time.time()))
+        val=beauty_restore.restore(out,root,stats)
+        stats['stages'].append('restore-base-and-repair-letter-7')
+        beauty_restore.parity(root)
+        stats['stages'].append('beam-parity')
+        stats['beam_parity']='passed'
         base_epochs=best(val)
-        # Isolate all exploratory checkpoints from the final run.
-        (root/'temp_files/checkpoints_beauty').rename(root/'selection_checkpoints')
-        build(7)
         sid('pilot-base',7,base_epochs,test=8)
         ft_grid=[1,2,4,8,12,16,20,24,30]
         pilot=sid('select-ft',7,30,ft_grid,'ft-old',8)
@@ -207,6 +222,11 @@ def main(job):
     stats=dict(job=job,smoke=smoke,seed=seed,upstream=plan.UPSTREAM,stages=[],beam=500,
                data=prepare(Path(os.environ['BEAUTY_RAW']),root))
     run(job,out,root,seed,smoke,stats)
+    stats['beam_constraint']=info['beam_constraint']
+    stats['allocation']={p.parent.parent.name:json.loads(p.read_text())
+                         for p in (root/'temp_files/results_beauty').glob('*/rqvae-collab/collision.json')}
+    assert len(stats['allocation'])==(1 if job==plan.FIRST else 2)
+    assert all(v['items']==12101 and not v['moved_seen'] for v in stats['allocation'].values())
     checks={str(p.relative_to(out)):dict(bytes=p.stat().st_size,sha256=digest(p))
             for p in (root/'temp_files').rglob('*') if p.suffix in ('.pt','.pth','.json')}
     assert len([p for p in checks if p.endswith('.pth') and 'sid-retriever-' in p])>=5

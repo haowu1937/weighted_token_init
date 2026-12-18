@@ -5,18 +5,20 @@ umask 077
 cd "$(dirname "$0")"
 [[ "$(hostname -s)" == aistar-server2 ]] || { echo "Expected aistar-server2"; exit 1; }
 export WTI_STATE="$(dirname "$PWD")/state"
-mkdir -p "$WTI_STATE/jobs"
+export BEAUTY_RECOVERY=1
+[[ -s "$WTI_STATE/policy.json" ]] || { echo "Run inside the existing Beauty checkout"; exit 1; }
 export GIT_TERMINAL_PROMPT=0 GH_PROMPT_DISABLED=1
 export PYTHONNOUSERSITE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 POLARS_MAX_THREADS=2
-export BEAUTY_RAW="${BEAUTY_RAW:-$HOME/frec/graph-informed-sids-web/cache/AmazonReviews2014/Beauty/raw/reviews_Beauty_5.json.gz}"
-export BEAUTY_GPU="${BEAUTY_GPU:-${CUDA_VISIBLE_DEVICES:-}}"
 py="$WTI_STATE/env/bin/python"
+export BEAUTY_RAW="$("$py" -c 'import json,sys; print(json.load(open(sys.argv[1]))["data"])' "$WTI_STATE/policy.json")"
+export BEAUTY_GPU="$("$py" -c 'import json,sys; print(json.load(open(sys.argv[1]))["device"])' "$WTI_STATE/policy.json")"
 case "${1:-start}" in
   status)
     tail -30 "$WTI_STATE/scan.log"
     for f in "$WTI_STATE"/jobs/beauty-*/worker.json; do if [[ -f "$f" ]]; then cat "$f"; fi; done
     exit 0 ;;
   start)
+    if ! flock -n "$WTI_STATE/service.lock" true; then echo 'Service already running'; exit 0; fi
     [[ "${CONDA_DEFAULT_ENV:-}" == frec-gpu ]] || { echo "Activate frec-gpu"; exit 1; }
     [[ "$BEAUTY_GPU" =~ ^([0-9]+|GPU-[0-9A-Fa-f-]+)$ ]] || { echo "Set BEAUTY_GPU to a single assigned GPU index or UUID"; exit 1; }
     [[ -r "$BEAUTY_RAW" ]] || { echo "Set BEAUTY_RAW to the Beauty 5-core archive"; exit 1; }
@@ -24,6 +26,17 @@ case "${1:-start}" in
     git diff --quiet HEAD -- && git diff --cached --quiet || exit 1
     git fetch origin main lab-requests lab-results
     git merge-base --is-ancestor HEAD origin/main
+    "$py" - <<'PY'
+import runner as r, beauty_plan as p, beauty_restore as recovery
+source=r.STATE/'jobs'/p.PARENT
+recovery.validate_source(source)
+recovery.inputs(source)
+assert not any((r.STATE/'jobs'/f'beauty-letter-s{n}-01').exists() for n in range(43,52)), 'Unexpected prior claim'
+assert r.read(r.STATE/'policy.json')['trusted_sha']==[p.ORIGINAL]
+sha=r.git('rev-parse','HEAD')
+assert r.json.loads(r.git('show','origin/lab-requests:jobs/'+p.FIRST+'.json'))==p.request(p.FIRST,sha)
+print('Verified original attempt, validation grid and recovery request')
+PY
     git config --local user.name 'Beauty baseline worker'
     git config --local user.email 'beauty-worker@users.noreply.github.com'
     git push --dry-run origin HEAD:refs/heads/result/beauty-access-check
@@ -72,7 +85,7 @@ policy=dict(target=p.TARGET,trusted_sha=[sha],environment='frec-gpu+beauty-venv'
 for job in p.JOBS:
     req=json.loads(r.git('show','origin/lab-requests:jobs/'+job+'.json'))
     r.check(req,policy)
-path=r.STATE/'policy.json'
+path=r.STATE/'beauty-policy-v2.json'
 if path.exists():
     assert r.read(path)==policy, 'check existing policy'
 else:
@@ -82,8 +95,8 @@ PY
 delay=60
 while true; do
   if "$py" -u runner.py; then delay=60; else delay=$((delay<450 ? delay*2 : 900)); fi
-  if [[ -s "$WTI_STATE/jobs/beauty-letter-s51-01/delivered.json" ]]; then exit 0; fi
-  for job in "$WTI_STATE"/jobs/beauty-*; do
+  if [[ -s "$WTI_STATE/jobs/beauty-letter-s51-02/delivered.json" ]]; then exit 0; fi
+  for job in "$WTI_STATE"/jobs/beauty-letter-s*-02; do
     if [[ -s "$job/delivered.json" ]] && grep -q '"execution": "FAILED"' "$job/worker.json"; then
       echo "Stopped after failure in $job"
       exit 1

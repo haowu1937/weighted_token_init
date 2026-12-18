@@ -2,31 +2,30 @@
 
 [Upstream source](https://github.com/iskbaga/semantic-id-alignment/tree/133692ecd4ebf27f4d925a261952f8f6dec5d41c) · [Paper, Table 2](https://arxiv.org/pdf/2604.13273) · [Requests](https://github.com/haowu1937/weighted_token_init/tree/lab-requests/jobs)
 
-The current queue targets aistar-server2. All tasks use the same pinned revision. The original CPU replication requests are retired. Keep this deployment separate from the CPU checkout and other projects.
+## Resume the failed seed 42 on AI*2
 
-## Launch once
-
-On aistar-server2, activate frec-gpu (Python 3.10+ and CUDA-enabled PyTorch 2.6 recommended). Provide one assigned V100 with at least 22 GiB free, 2 CPU cores and 8 GiB available RAM. Allow 25 GiB persistent disk for the series. Use the same private directory across restarts. The worker needs Git push, access to the authors' GitHub repository and PyPI for the isolated dependency overlay. GitHub CLI is optional for delivery. Set BEAUTY_RAW to the absolute Beauty 5-core archive path if it differs from the default in beauty_server.sh. Select the assigned GPU index or UUID below. The example uses GPU 0.
+Use the original stopped Beauty checkout and state. The accepted GPU smoke remains the prerequisite. The archived [first attempt](https://github.com/haowu1937/weighted_token_init/pull/10) failed at the collision assertion after training LETTER-7. Its scores are excluded. This revision accepts only the linked -02 series. The original files, failed claim and device assignment stay in place. The service uses a separate policy file and the same exclusive lock. It refuses to start if a later -01 seed has been claimed.
 
 ```bash
 conda activate frec-gpu
 (
   set -eu
-  umask 077
-  root="/home/shared/$USER/wti-beauty"
-  mkdir -p "$root"
-  cd "$root"
-  if [ ! -d repo/.git ]; then
-    git clone git@github.com:haowu1937/weighted_token_init.git repo
-  fi
-  cd repo
+  cd "/home/shared/$USER/wti-beauty/repo"
   git fetch origin main lab-requests lab-results
-  sha=$(git show origin/lab-requests:jobs/beauty-letter-smoke-01.json | python -c 'import json,sys; print(json.load(sys.stdin)["code_sha"])')
+  sha=$(git show origin/lab-requests:jobs/beauty-letter-s42-02.json | python -c 'import json,sys; print(json.load(sys.stdin)["code_sha"])')
   git merge-base --is-ancestor "$sha" origin/main
   git checkout --detach "$sha"
-  BEAUTY_GPU=0 bash beauty_server.sh start
+  bash beauty_server.sh start
 )
 ```
+
+The recovery reads the original request, failure and delivery identity, the six validation checkpoints in select-base.json, both raw assignment tables, the LETTER-8 mappings and the saved LETTER-7 state dict. It checks the input digest, re-creates the old eight-block mapping exactly and records source hashes. Existing validation scores were produced by the original constrained decoder. The new decoder must agree with the original on masks and 500 ranked SIDs using a small GPT-2 and both recovered candidate catalogs before pilot training. This checks decoder equivalence on test prompts, without claiming a second full Base validation pass.
+
+### Collision exception
+
+Within each original three-token group the allocator reserves slots before accepting incoming items. When capacity is exceeded it keeps the first two tokens and greedily moves only unseen items to a free third centroid, choosing the smallest increase in squared reconstruction error at each step. Ties use item and then centroid index. Existing in-capacity groups retain their seeded suffix assignments. The recovery requires exactly 19 moves from the single 531-item group, no moved seen triples, and 12,101 unique full SIDs. For later quantizers the same rule applies only on overflow. A group with over 512 seen items aborts. Check recovery.json and the allocation section of summary.json when reporting results.
+
+This repair deviates from upstream, which aborts. The seven-block mapping is used to tune the FT budget on seed 42. The budget can affect all subsequent seeds. The formal four-method evaluation uses the eight- and nine-block mappings. The first run launches pilot-base, select-ft and the formal training stages. The other seeds use the frozen epoch counts and launch sequentially only after delivery of their predecessor. No weighted initialization is included.
 
 Check the pinned commit against the dispatch record before launch. The detached service uses a private venv with access to the active environment's PyTorch and a separate upstream archive per job. It checks the input digest, exact command and resource policy. No CUDA fallback is allowed. Inspect status with the following commands.
 
@@ -52,6 +51,6 @@ The integration patches the job-local copy. It skips intermediate test scoring, 
 
 Both SID training scripts use `beauty_beam.py` in the job-local copy. Each process builds a prefix table from its own allowed mapping. At each step the processor masks all tokens outside the current codebook and disallowed continuations within it. It recomputes the node from the generated prefix after beam reordering. The generation routine, beam width, score normalization, candidate sets and metrics are unchanged. New environment reports include `beam_constraint=prefix_table_v1`. Existing requests pinned to earlier code keep their original processor.
 
-For an offline comparison, set `OFFICIAL_FIXTURE` to an extracted checkout of the pinned upstream commit. Use the job's PyTorch and Transformers environment and run `python -m unittest beauty_beam_test beauty_test runner_test`. The parity test compares masked scores and all 500 ranked outputs on a synthetic catalog with a small GPT-2. It uses CUDA when available. Run it on an available device before timing real evaluations. No dataset or trained checkpoint is required.
+For an offline comparison, set `OFFICIAL_FIXTURE` to an extracted checkout of the pinned upstream commit. Use the job's PyTorch and Transformers environment and run `python -m unittest beauty_beam_test beauty_recovery_test beauty_test runner_test`. The parity test compares masked scores and all 500 ranked outputs on a synthetic catalog with a small GPT-2. It uses CUDA when available. Run it on an available device before timing real evaluations. No dataset or trained checkpoint is required.
 
 The final seed summarizes the ten paired means when all outputs are present. No preliminary or smoke scores are paper results. Run offline tests with python -m unittest beauty_test runner_test. Set OFFICIAL_FIXTURE to the authors' checkout to check source adaptation and config keys with PyYAML.

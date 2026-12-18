@@ -1,5 +1,6 @@
 """Compare the optimized constraint with the pinned author's implementation."""
 import importlib.util
+import json
 import os
 from pathlib import Path
 import unittest
@@ -35,9 +36,15 @@ class BeamTest(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("official_models", source)
         official = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(official)
+        self.check_mapping(official, catalog(12101))
+        if os.environ.get('BEAUTY_CHECK_CATALOG')=='1':
+            for n in (7,8):
+                p=Path(os.environ['OFFICIAL_FIXTURE'])/f'temp_files/results_beauty/0-{n}TR_9-10TE/rqvae-collab/only_0-{n}TR_clusters_colisionless.json'
+                self.check_mapping(official,json.loads(p.read_text()))
+
+    def check_mapping(self, official, mapping):
         device = "cuda" if torch.cuda.is_available() else "cpu"
         torch.manual_seed(42)
-        mapping = catalog(12101)
         args = (4, 512, mapping, 500, device)
         ref = official.CorrectItemsLogitsProcessorGPT(*args)
         fast = PrefixLogitsProcessor(*args)
