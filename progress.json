@@ -1,7 +1,19 @@
 {
   "job": "prm-smoke-001",
+  "actual_sha": "221abaabbb7dd72785c98d0e234f81662ed1d12a",
   "request_sha256": "d0b3153117254a1a8e86042c8ec946787323c0533e9e5664045e61e7492fdcfb",
-  "execution": "CLAIMED",
+  "stage": "verify",
+  "execution": "COMPLETED",
   "started": 1797715013.624972,
-  "timestamp": 1797715013.6268873
+  "ended": 1797715014.7147303,
+  "heartbeat": 1797715014.7147305,
+  "exit_code": 0,
+  "last_completed": "verify",
+  "usage": {
+    "rss_kib": 4608,
+    "cpu_seconds": 0.0
+  },
+  "delivery": "BRANCH",
+  "acceptance": "NOT_REVIEWED",
+  "timestamp": 1797715079.4171708
 }
