@@ -1,0 +1,35 @@
+{
+  "job": "beauty-letter-s51-02",
+  "started": 1797706094.0463257,
+  "stage": "beauty",
+  "execution": "COMPLETED",
+  "actual_sha": "0fafc68b7ba10a6f6d5c88966fb97b276f87b5bf",
+  "heartbeat": 1797714912.5688415,
+  "last_update": {
+    "stage": "full",
+    "epoch": 20,
+    "steps": 1660,
+    "loss": 3.713350126542241,
+    "time": 1797714866.3144102,
+    "users_scored": 4604
+  },
+  "last_progress": 1797714866.3144102,
+  "exit_code": 0,
+  "completed": [
+    "beauty"
+  ],
+  "completed_stages": [
+    "sasrec-8",
+    "letter-8",
+    "base",
+    "sasrec-9",
+    "letter-9",
+    "subset",
+    "ft-old",
+    "ft-new",
+    "hungarian",
+    "full"
+  ],
+  "ended": 1797714914.5722916,
+  "request_sha256": "09a1aec5f943239bd81b854bd4711f7d66ecc442d178de8c5029442b9c912c85"
+}
