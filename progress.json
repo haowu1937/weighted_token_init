@@ -1,0 +1,14 @@
+{
+  "status": "ONLINE",
+  "runner_version": "221abaabbb7dd72785c98d0e234f81662ed1d12a",
+  "last_successful_scan": 1797715024.310846,
+  "current_job_ids": [
+    "prm-smoke-001"
+  ],
+  "pending_job_count": 0,
+  "available_assigned_gpus": 1,
+  "last_error": null,
+  "admission_paused": false,
+  "delivery_mode": "branch",
+  "timestamp": 1797715024.3110247
+}
