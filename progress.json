@@ -3,11 +3,13 @@
   "actual_sha": "0fafc68b7ba10a6f6d5c88966fb97b276f87b5bf",
   "execution": "RUNNING",
   "started": 1797652197.0363157,
-  "heartbeat": 1797652260.910558,
+  "heartbeat": 1797652923.883196,
   "last_update": {
-    "stage": "sasrec-8",
-    "completed": [],
-    "time": 1797652208.1890025
+    "stage": "base",
+    "epoch": 17,
+    "steps": 1326,
+    "loss": 4.110027132890163,
+    "time": 1797652901.3371446
   },
   "request_sha256": "f588b63827a4fcf52644758bb025c9f5a5b784769ad101b500bad1fbb737f157"
 }
