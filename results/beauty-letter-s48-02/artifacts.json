@@ -1,0 +1,90 @@
+{
+  "work/temp_files/results_beauty/0-9TR_9-10TE/dense-retriever/embeddings.pt": {
+    "bytes": 3099051,
+    "sha256": "bab44c2ea3d48810fff88c324ec9b06edc59c511d9b49e0546d7ed7ae6039d64"
+  },
+  "work/temp_files/results_beauty/0-9TR_9-10TE/rqvae-collab/all_clusters.json": {
+    "bytes": 1031356,
+    "sha256": "4e6e4ecf27665e14016a2d7945f4276d8169aff5594caa7a4da7f2f9e30948a5"
+  },
+  "work/temp_files/results_beauty/0-9TR_9-10TE/rqvae-collab/collision.json": {
+    "bytes": 159,
+    "sha256": "cf35ec25ec9b604b1216271fdf12ca63ac3d8f994088c52122707d77e6d3a53d"
+  },
+  "work/temp_files/results_beauty/0-9TR_9-10TE/rqvae-collab/only_0-8TR_clusters_colisionless.json": {
+    "bytes": 634636,
+    "sha256": "a28d1f9ac9183fa87f6d19578fd1a0d63b8e7f8f0ac9be5ccd6ebb8acf5ea6f7"
+  },
+  "work/temp_files/results_beauty/0-9TR_9-10TE/rqvae-collab/hungarian_to_0-8TR_9-10TE_only_0-8TR_clusters_colisionless.json": {
+    "bytes": 633448,
+    "sha256": "afe7cea07028c702f1c22f8d2c51c168f26e09d3f51a8538325aeb79091328e8"
+  },
+  "work/temp_files/results_beauty/0-9TR_9-10TE/rqvae-collab/only_0-9TR_clusters_colisionless.json": {
+    "bytes": 644744,
+    "sha256": "b23bae2ea4915fda4ffaaecae76d7b60693fe472e57567903120e32048e28813"
+  },
+  "work/temp_files/results_beauty/0-9TR_9-10TE/rqvae-collab/all_clusters_colisionless.json": {
+    "bytes": 652550,
+    "sha256": "0272204d085fa10c2cda6c03ba7b2d194bd0ecf778fc2380b9ddceb75caf3ed5"
+  },
+  "work/temp_files/results_beauty/0-9TR_9-10TE/rqvae-collab/hungarian_to_0-8TR_9-10TE_all_clusters_colisionless.json": {
+    "bytes": 651237,
+    "sha256": "92a5354742c0400a810c901ae6d483ba1840016d97c7781083133b1dde4c717a"
+  },
+  "work/temp_files/results_beauty/0-8TR_9-10TE/dense-retriever/embeddings.pt": {
+    "bytes": 3099051,
+    "sha256": "6b505c518dfb38785e121e3ce161b904709b16d14642d0c86f978b57c4900075"
+  },
+  "work/temp_files/results_beauty/0-8TR_9-10TE/rqvae-collab/all_clusters.json": {
+    "bytes": 1029742,
+    "sha256": "7bc1f05fb64af2426d822b085ba2788a8a93e518155c0d658b5979f68eefc4a7"
+  },
+  "work/temp_files/results_beauty/0-8TR_9-10TE/rqvae-collab/collision.json": {
+    "bytes": 160,
+    "sha256": "382c4395ba41994e289e1b7e66202b362482533c4390929c97a8fc37836279d4"
+  },
+  "work/temp_files/results_beauty/0-8TR_9-10TE/rqvae-collab/only_0-8TR_clusters_colisionless.json": {
+    "bytes": 633574,
+    "sha256": "efbd4445c9f266c4a59f97a9f459df99ccdd5f65c0db1ccd6abce8d7281819e8"
+  },
+  "work/temp_files/results_beauty/0-8TR_9-10TE/rqvae-collab/all_clusters_colisionless.json": {
+    "bytes": 651199,
+    "sha256": "82d465e233c447ddedba5ed522d60e8fd78b1055130708323b47a1a3284904df"
+  },
+  "work/temp_files/checkpoints_beauty/rqvae-collab_beauty_0-9TR_9-10TE_2026-12-19T11:38.pth": {
+    "bytes": 3493894,
+    "sha256": "a8fcd72016b8366a55e46934fcb97c4f75478edf6fadbfa21031c908815f3588"
+  },
+  "work/temp_files/checkpoints_beauty/sid-retriever-collab_beauty_0-8TR_9-10TE_items-0-8_0-8TR_9-10TE_2026-12-19T11:25.pth": {
+    "bytes": 125148856,
+    "sha256": "47c5d1e694caeb3a17537316d823e6eb012e5c823aef50f74d57d9c9db7056ec"
+  },
+  "work/temp_files/checkpoints_beauty/finetuned_sid-retriever-collab_beauty_0-8TR_9-10TE_items-0-8_0-8TR_9-10TE_on_8-9G_none_0-8TR_9-10TE_items-0-8_0-8TR_9-10TE_2026-12-19T11:38.pth": {
+    "bytes": 125155867,
+    "sha256": "c6c2f013993dc812d4ed8b8f0799e354c6081e021c114f74898c4088fb1b96d1"
+  },
+  "work/temp_files/checkpoints_beauty/dense-retriever_beauty_0-9TR_9-10TE_2026-12-19T11:34.pth": {
+    "bytes": 3514318,
+    "sha256": "3b2fa86caa70bcc8bc5217892a2f7b213b0aaa3a03da6153e0a696a0ca0150a1"
+  },
+  "work/temp_files/checkpoints_beauty/rqvae-collab_beauty_0-8TR_9-10TE_2026-12-19T11:25.pth": {
+    "bytes": 3493894,
+    "sha256": "92ec7c4799f8846d63c62e4b1a32043bb78972ae4394619c89d11e66e84672ca"
+  },
+  "work/temp_files/checkpoints_beauty/finetuned_sid-retriever-collab_beauty_0-8TR_9-10TE_items-0-8_0-8TR_9-10TE_on_8-9G_none_0-8TR_9-10TE_items-0-8_0-9TR_9-10TE_2026-12-19T12:09.pth": {
+    "bytes": 125155867,
+    "sha256": "af176da90fd812b7a5d1a812f0b590219790324f1247ac284078cd04a91a8335"
+  },
+  "work/temp_files/checkpoints_beauty/sid-retriever-collab_beauty_0-9TR_9-10TE_items-0-9_0-9TR_9-10TE_2026-12-19T13:11.pth": {
+    "bytes": 125148856,
+    "sha256": "b941425c0d34cee3f3d0dd8502b8cac66bfab11502e66516812fee4d50f28df9"
+  },
+  "work/temp_files/checkpoints_beauty/dense-retriever_beauty_0-8TR_9-10TE_2026-12-19T11:21.pth": {
+    "bytes": 3514318,
+    "sha256": "d1a422fa96369251d276cb01a350a054f6ed8b84e18980f15fa003002d2077e3"
+  },
+  "work/temp_files/checkpoints_beauty/finetuned_sid-retriever-collab_beauty_0-8TR_9-10TE_items-0-8_0-8TR_9-10TE_on_8-9G_hungarian_0-8TR_9-10TE_items-0-8_0-9TR_9-10TE_2026-12-19T12:40.pth": {
+    "bytes": 125156152,
+    "sha256": "32e4019fdfdaf170f615661bec5b1a54bd0e368db28a3750b342b8c147f40fc3"
+  }
+}
