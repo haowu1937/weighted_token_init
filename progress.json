@@ -3,14 +3,13 @@
   "actual_sha": "0fafc68b7ba10a6f6d5c88966fb97b276f87b5bf",
   "execution": "RUNNING",
   "started": 1797669982.7436535,
-  "heartbeat": 1797676730.4509861,
+  "heartbeat": 1797677399.4354453,
   "last_update": {
-    "stage": "hungarian",
-    "epoch": 16,
-    "steps": 416,
-    "loss": 3.3520460770680356,
-    "time": 1797676677.5325139,
-    "users_scored": 4004
+    "stage": "full",
+    "epoch": 15,
+    "steps": 1245,
+    "loss": 4.1960465247372545,
+    "time": 1797677396.240942
   },
   "request_sha256": "77a3c5ffff7b85d04202841b3678adfaadd33efe15279108e0e4340d37c4c3b3"
 }
