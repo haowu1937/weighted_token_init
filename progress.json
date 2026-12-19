@@ -3,14 +3,14 @@
   "actual_sha": "0fafc68b7ba10a6f6d5c88966fb97b276f87b5bf",
   "execution": "RUNNING",
   "started": 1797706094.0463257,
-  "heartbeat": 1797713514.4963415,
+  "heartbeat": 1797714183.4894788,
   "last_update": {
     "stage": "full",
     "epoch": 20,
     "steps": 1660,
     "loss": 3.713350126542241,
-    "time": 1797713492.6911864,
-    "users_scored": 804
+    "time": 1797714145.4059823,
+    "users_scored": 2604
   },
   "request_sha256": "09a1aec5f943239bd81b854bd4711f7d66ecc442d178de8c5029442b9c912c85"
 }
