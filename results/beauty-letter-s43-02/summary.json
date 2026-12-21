@@ -1,0 +1,146 @@
+{
+  "job": "beauty-letter-s43-02",
+  "smoke": false,
+  "seed": 43,
+  "upstream": "133692ecd4ebf27f4d925a261952f8f6dec5d41c",
+  "stages": [
+    "sasrec-8",
+    "letter-8",
+    "base",
+    "sasrec-9",
+    "letter-9",
+    "subset",
+    "ft-old",
+    "ft-new",
+    "hungarian",
+    "full"
+  ],
+  "beam": 500,
+  "data": {
+    "raw_sha": "e5925ec99023f1dc9c7d3dff7ef34cfeacd40d1b981b5525e1e4ba9c8abc18fe",
+    "users": 22363,
+    "items": 12101,
+    "events": 198502,
+    "split_sizes": [
+      19851,
+      19851,
+      19851,
+      19851,
+      19851,
+      19851,
+      19851,
+      19851,
+      19851,
+      19843
+    ]
+  },
+  "epochs": {
+    "base": 20,
+    "ft": 16,
+    "full": 20
+  },
+  "aligned_shared_tokens": 6789,
+  "metrics": {
+    "ft-old": {
+      "users": 4722,
+      "targets": 10952,
+      "catalog": 11775,
+      "fingerprint": "80e68a2ff179697f7b757b3625dc006188f189441a5bb82253c513865f037d44",
+      "recall@10": 0.016229419339856874,
+      "recall@100": 0.08129567543990604,
+      "recall@500": 0.19694854293061181,
+      "ndcg@10": 0.011062544719653329,
+      "ndcg@100": 0.02608051389843945,
+      "ndcg@500": 0.04442941967740321,
+      "loss": 2.8115256474568295,
+      "training_steps": 416
+    },
+    "ft-new": {
+      "users": 4722,
+      "targets": 10952,
+      "catalog": 11775,
+      "fingerprint": "80e68a2ff179697f7b757b3625dc006188f189441a5bb82253c513865f037d44",
+      "recall@10": 0.0159898281999939,
+      "recall@100": 0.07619747350545429,
+      "recall@500": 0.1663465806334731,
+      "ndcg@10": 0.009159237294694924,
+      "ndcg@100": 0.023737862370892482,
+      "ndcg@500": 0.0378365278999806,
+      "loss": 3.729998524372394,
+      "training_steps": 416
+    },
+    "hungarian": {
+      "users": 4722,
+      "targets": 10952,
+      "catalog": 11775,
+      "fingerprint": "80e68a2ff179697f7b757b3625dc006188f189441a5bb82253c513865f037d44",
+      "recall@10": 0.015888226795618132,
+      "recall@100": 0.09070794750123345,
+      "recall@500": 0.20196940616003567,
+      "ndcg@10": 0.010508756395090137,
+      "ndcg@100": 0.028559291858757795,
+      "ndcg@500": 0.045959806460248165,
+      "loss": 3.3141205861018252,
+      "training_steps": 416
+    },
+    "full": {
+      "users": 4722,
+      "targets": 10952,
+      "catalog": 11775,
+      "fingerprint": "80e68a2ff179697f7b757b3625dc006188f189441a5bb82253c513865f037d44",
+      "recall@10": 0.017917734095475674,
+      "recall@100": 0.0891404327704133,
+      "recall@500": 0.1994622285623373,
+      "ndcg@10": 0.011706194206472677,
+      "ndcg@100": 0.029218839698032094,
+      "ndcg@500": 0.04663158638804381,
+      "loss": 3.68525778816407,
+      "training_steps": 1660
+    }
+  },
+  "delta_pp": {
+    "ft-old": [
+      0.12294193398568742,
+      0.5595675439906036,
+      3.244854293061181
+    ],
+    "ft-new": [
+      0.08898281999939003,
+      -1.1402526494545706,
+      0.9046580633473106
+    ],
+    "hungarian": [
+      -0.16117732043818694,
+      0.1507947501233453,
+      2.6369406160035664
+    ],
+    "full": [
+      -0.7482265904524326,
+      -0.18595672295867033,
+      0.026222856233731884
+    ]
+  },
+  "beam_constraint": "prefix_table_v1",
+  "allocation": {
+    "0-9TR_9-10TE": {
+      "items": 12101,
+      "seen": 11959,
+      "unique_triples": 10231,
+      "max_group": 73,
+      "overflow_groups": 0,
+      "moved_unseen": 0,
+      "moved_seen": 0,
+      "delta_squared_error": 0.0
+    },
+    "0-8TR_9-10TE": {
+      "items": 12101,
+      "seen": 11775,
+      "unique_triples": 10347,
+      "max_group": 228,
+      "overflow_groups": 0,
+      "moved_unseen": 0,
+      "moved_seen": 0,
+      "delta_squared_error": 0.0
+    }
+  }
+}
