@@ -1,0 +1,80 @@
+{
+  "schema": 3,
+  "job_id": "prm-beauty-weighted-s49-01",
+  "experiment_id": "beauty-letter-weighted",
+  "target_server": "aistar-server2",
+  "environment": "frec-gpu",
+  "code_sha": "cd08b5da515dfa1eaf978d335c03c00085c2e4e4",
+  "argv": [
+    "python",
+    "-u",
+    "experiments/beauty_weighted.py",
+    "--seed=49",
+    "--mode=study"
+  ],
+  "resources": {
+    "cpu": 2,
+    "ram_gb": 8,
+    "disk_gb": 6,
+    "gpu_count": 1,
+    "gpu_memory_gb": 22
+  },
+  "dependencies": [
+    "prm-smoke-001",
+    "prm-beauty-weighted-smoke-01"
+  ],
+  "inputs": [
+    "beauty"
+  ],
+  "timeout_seconds": 14400,
+  "expected_outputs": [
+    "summary.json"
+  ],
+  "metrics": [
+    "recall@10",
+    "recall@100",
+    "recall@500",
+    "ndcg@10",
+    "ndcg@100",
+    "ndcg@500",
+    "seed",
+    "users",
+    "targets",
+    "catalog",
+    "training_steps",
+    "loss",
+    "shared_items",
+    "beam",
+    "delta_hungarian_r10",
+    "gpu_peak_mb",
+    "p1_unsupported",
+    "p1_target_share",
+    "p1_mixed",
+    "p1_input_norm",
+    "p1_output_norm",
+    "p2_unsupported",
+    "p2_target_share",
+    "p2_mixed",
+    "p2_input_norm",
+    "p2_output_norm",
+    "p3_unsupported",
+    "p3_target_share",
+    "p3_mixed",
+    "p3_input_norm",
+    "p3_output_norm",
+    "p4_unsupported",
+    "p4_target_share",
+    "p4_mixed",
+    "p4_input_norm",
+    "p4_output_norm"
+  ],
+  "acceptance_criteria": [
+    "Verify pinned v2 checkpoint and mappings, 11775 shared items, mixed rows, CUDA and beam 500",
+    "416 steps, 4722 users and 10952 targets. Require v2 fingerprint parity and finite retrieval metrics."
+  ],
+  "recovery": {
+    "mode": "new_id_only",
+    "parent": null
+  },
+  "export_max_bytes": 128000
+}

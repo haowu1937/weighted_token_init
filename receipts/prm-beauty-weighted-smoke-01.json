@@ -1,0 +1,10 @@
+{
+  "job_id": "prm-beauty-weighted-smoke-01",
+  "decision": "accepted",
+  "code_sha": "cd08b5da515dfa1eaf978d335c03c00085c2e4e4",
+  "request_sha256": "65aa2244167f252d0f40770ce1a6fa51c94a5c9975616a2d296e096ddc6638d6",
+  "result_sha": "c4fb92dead7ee5b983d711e4d5984a3c418ffbaa",
+  "pr": 13,
+  "merge": "ae0ec13a4824f5c298e1286986e95f33dcb95367",
+  "comment": "Verified one CUDA step, 11775 shared items, mixed rows, eight users and beam 500. Exclude smoke from reported scores."
+}
