@@ -1,0 +1,10 @@
+{
+  "job_id": "prm-beauty-weighted-s43-01",
+  "decision": "accepted",
+  "code_sha": "cd08b5da515dfa1eaf978d335c03c00085c2e4e4",
+  "request_sha256": "02363768053b74f4e41e34ef0844a6123c099eb17f5f77830b245b3e062bc948",
+  "result_sha": "bf61233be631f33123dadaff6769abc62b9a9b23",
+  "pr": 20,
+  "merge": "8ecac5a9ab8a9aa588e4b967f1e3b01f7ce3b7a1",
+  "comment": "Verified pinned Beauty source manifests, 11775 shared items, mixed rows, 416 CUDA steps, 4722 users, 10952 targets, beam 500, summary digest and paired Recall@10 delta. Technical acceptance only."
+}

@@ -1,0 +1,10 @@
+{
+  "job_id": "beauty-letter-s48-02",
+  "decision": "accepted",
+  "code_sha": "0fafc68b7ba10a6f6d5c88966fb97b276f87b5bf",
+  "request_sha256": "df4dc9ed7d4347c7c98fccd2b26b39108d52c9204e1d4caef6bf3a1768ff41c5",
+  "result_sha": "aaa82e4231bb56e814beb474131313d0f82cf911",
+  "pr": 25,
+  "merge": "24b28391afccc632b131a06dafe14134b94148bc",
+  "comment": "Verified Beauty input, upstream version, CUDA, frozen 20/16/20 budgets, constrained beam 500, zero moved seen items, four matching fingerprints and baseline artifact manifest."
+}
