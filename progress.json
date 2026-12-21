@@ -1,7 +1,7 @@
 {
   "job": "prm-beauty-weighted-s51-01",
-  "execution": "PENDING",
   "request_sha256": "e92fb9f0036ba9cdd5d92a4ea82e49b872fc2ca15156f2fb189e92bf9d53ff29",
-  "reason": "waiting_for_resources",
-  "timestamp": 1797865357.1095278
+  "execution": "CLAIMED",
+  "started": 1797865434.431445,
+  "timestamp": 1797865451.950375
 }
