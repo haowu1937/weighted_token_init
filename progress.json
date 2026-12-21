@@ -1,7 +1,19 @@
 {
   "job": "prm-beauty-weighted-smoke-01",
+  "actual_sha": "cd08b5da515dfa1eaf978d335c03c00085c2e4e4",
   "request_sha256": "65aa2244167f252d0f40770ce1a6fa51c94a5c9975616a2d296e096ddc6638d6",
-  "execution": "CLAIMED",
+  "stage": "verify",
+  "execution": "COMPLETED",
   "started": 1797844439.4260485,
-  "timestamp": 1797844439.4281728
+  "ended": 1797844462.7088776,
+  "heartbeat": 1797844462.708878,
+  "exit_code": 0,
+  "last_completed": "verify",
+  "usage": {
+    "rss_kib": 0,
+    "cpu_seconds": 18.53
+  },
+  "delivery": "BRANCH",
+  "acceptance": "NOT_REVIEWED",
+  "timestamp": 1797844504.2401922
 }
