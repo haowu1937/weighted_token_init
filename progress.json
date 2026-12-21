@@ -1,7 +1,21 @@
 {
   "job": "prm-beauty-weighted-s42-01",
+  "actual_sha": "cd08b5da515dfa1eaf978d335c03c00085c2e4e4",
   "request_sha256": "9e399dc1acb0be64c288eea00a321e1dc159d1782e0a3f8b63dcbf450199c59b",
-  "execution": "CLAIMED",
+  "stage": "experiment",
+  "execution": "RUNNING",
   "started": 1797844558.9030967,
-  "timestamp": 1797844575.0256147
+  "heartbeat": 1797844711.0356286,
+  "last_progress": 1797844699.0116284,
+  "progress": {
+    "epoch": 16,
+    "step": 411,
+    "loss": 3.7947990894317627
+  },
+  "last_completed": "preflight",
+  "usage": {
+    "rss_kib": 1886356,
+    "cpu_seconds": 149.33
+  },
+  "timestamp": 1797844716.8397074
 }
