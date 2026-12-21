@@ -20,6 +20,6 @@
     "cpu_seconds": 2324.8
   },
   "delivery": "BRANCH",
-  "acceptance": "NOT_REVIEWED",
-  "timestamp": 1797849309.135654
+  "acceptance": "ACCEPTED",
+  "timestamp": 1797864491.3817792
 }
