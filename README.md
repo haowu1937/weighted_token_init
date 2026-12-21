@@ -4,6 +4,12 @@
 
 This repository tests whether an updated token should inherit a mixture of its old sources. Results refer to the compact CPU model below. They do not establish the performance of TIGER or the original Staleness architecture.
 
+## Beauty LETTER weighted initialization
+
+The main [Beauty method](experiments/beauty_weighted.py) averages input and output rows at SID positions 1–3 using shared-item counts. Position 4 is a collision suffix. It retains the Base checkpoint rows at their original indices and remains trainable. The refreshed SID assignments are unchanged. Both p4 maximum absolute change metrics must be zero immediately after initialization. The p4_mixed statistic describes overlap in assignments only.
+
+The [earlier four-position version](https://github.com/haowu1937/weighted_token_init/commit/cd08b5da515dfa1eaf978d335c03c00085c2e4e4) is an ablation. Compare paired runs on seeds 42 and 43 at 416 optimizer steps, with the original input hashes, cohort fingerprint and constrained beam width 500. Use one job per authorized, available GPU.
+
 ## AI*2 operations
 
 Use the [permanent runner installation and rollback guide](RUNNER.md) and the [Git protocol, section 10](GIT_REMOTE_RUNNER_PROTOCOL.md#10-wti-permanent-runner-v3). The [Beauty v2 study](BEAUTY.md) must finish on its current checkout before the scanner switches. The retired CPU queue is historical. The only v3 commissioning job is a zero-training CPU smoke. See [local tests and outstanding checks](ops/TEST_RESULTS.md).

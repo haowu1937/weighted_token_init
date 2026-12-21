@@ -1,4 +1,4 @@
-"""One paired Beauty run. Reuse verified v2 artifacts, keep the FT-new training path."""
+"""Beauty Weighted Initialization. Transfer three semantic positions and retain the suffix."""
 import argparse
 import json
 import os
@@ -11,9 +11,11 @@ import beauty_run as base
 
 WIDTH = 512
 DEPTH = 4
+SEMANTIC_DEPTH = 3
 SCORES = [f'{m}@{k}' for m in ['recall','ndcg'] for k in (10,100,500)]
 METRICS = SCORES + ['seed','users','targets','catalog','training_steps','loss','shared_items',
-                    'beam','delta_hungarian_r10','gpu_peak_mb'] + [
+                    'beam','delta_hungarian_r10','gpu_peak_mb','weighted_positions',
+                    'p4_input_max_abs_change','p4_output_max_abs_change'] + [
     f'p{i}_{key}' for i in range(1,5)
     for key in ('unsupported','target_share','mixed','input_norm','output_norm')]
 
@@ -45,6 +47,15 @@ def mix(count, old, fresh):
     return result
 
 
+def semantic_rows(counts, source, fresh):
+    """Only these slices are written. No averaging or fallback on the suffix."""
+    width = counts.shape[1]
+    assert counts.shape == (DEPTH,width,width)
+    for i in range(SEMANTIC_DEPTH):
+        s = slice(i*width,(i+1)*width)
+        yield s, mix(counts[i],source[s],fresh[s])
+
+
 def initialize(model, state, data):
     import numpy as np
     import torch
@@ -54,7 +65,7 @@ def initialize(model, state, data):
     np.save(OUT/'counts_new_by_old.npy', counts)
     labels = [str(x) for r in data.eval_samples for x in r['label.ids']]
     codes = np.array([new[x] for x in labels]) % WIDTH
-    report = dict(shared_items=len(old))
+    report = dict(shared_items=len(old),weighted_positions=SEMANTIC_DEPTH)
     for i, count in enumerate(counts):
         unsupported = count.sum(axis=1)==0
         report[f'p{i+1}_unsupported'] = float(unsupported.mean())
@@ -64,20 +75,24 @@ def initialize(model, state, data):
     params = [('input',inp.weight),('output',head.weight)]
     if head.bias is not None:
         params.append(('bias',head.bias))
-    size = DEPTH*WIDTH
+    size = SEMANTIC_DEPTH*WIDTH
     fresh = {id(p):p[:size].detach().cpu().clone().numpy() for _,p in params}
     model.load_state_dict(state,strict=True)
+    suffix = slice(size,DEPTH*WIDTH)
+    original = {id(p):p[suffix].detach().clone() for _,p in params}
     updated = set()
     with torch.no_grad():
         for name,p in params:
             if id(p) not in updated:
                 source = p[:size].detach().cpu().numpy().copy()
-                for i,count in enumerate(counts):
-                    s = slice(i*WIDTH,(i+1)*WIDTH)
-                    values = mix(count,source[s],fresh[id(p)][s])
+                for s,values in semantic_rows(counts,source,fresh[id(p)]):
                     p[s].copy_(torch.from_numpy(values))
+                    assert np.array_equal(p[s].cpu().numpy(),values)
+                assert not np.array_equal(p[:size].cpu().numpy(),source) or name=='bias'
                 updated.add(id(p))
+            assert p.requires_grad and torch.equal(p[suffix],original[id(p)])
             if name!='bias':
+                report[f'p4_{name}_max_abs_change']=(p[suffix]-original[id(p)]).abs().max().item()
                 for i in range(DEPTH):
                     block=p[i*WIDTH:(i+1)*WIDTH]
                     report[f'p{i+1}_{name}_norm']=block.norm(dim=1).mean().item()
