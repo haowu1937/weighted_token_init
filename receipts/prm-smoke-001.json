@@ -1,0 +1,10 @@
+{
+  "job_id": "prm-smoke-001",
+  "decision": "accepted",
+  "code_sha": "221abaabbb7dd72785c98d0e234f81662ed1d12a",
+  "request_sha256": "d0b3153117254a1a8e86042c8ec946787323c0533e9e5664045e61e7492fdcfb",
+  "result_sha": "fa70687d8dc7af5f588bdf9cca072f714c1dc0cf",
+  "pr": 12,
+  "merge": "d420c712f3e4dd65495abc386ca918f046b21afd",
+  "comment": "Zero training, no GPU, verified job identity, summary hash and subsequent heartbeat."
+}
