@@ -1,12 +1,15 @@
 {
   "status": "ONLINE",
   "runner_version": "221abaabbb7dd72785c98d0e234f81662ed1d12a",
-  "last_successful_scan": 1797871657.1272435,
-  "current_job_ids": [],
+  "last_successful_scan": 1797872304.3434615,
+  "current_job_ids": [
+    "prm-beauty-weighted3-s42-01",
+    "prm-beauty-weighted3-s43-01"
+  ],
   "pending_job_count": 0,
-  "available_assigned_gpus": 1,
+  "available_assigned_gpus": 0,
   "last_error": null,
   "admission_paused": false,
   "delivery_mode": "branch",
-  "timestamp": 1797871657.127463
+  "timestamp": 1797872304.3438618
 }
