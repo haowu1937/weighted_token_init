@@ -1,0 +1,15 @@
+{
+  "job_id": "prm-smoke-001",
+  "code_sha": "221abaabbb7dd72785c98d0e234f81662ed1d12a",
+  "experiment_id": "link_smoke",
+  "schema": 3,
+  "resources": {
+    "cpu": 1,
+    "ram_gb": 1,
+    "disk_gb": 1,
+    "gpu_count": 0,
+    "gpu_memory_gb": 0
+  },
+  "target_server": "aistar-server2",
+  "environment": "frec-gpu"
+}
