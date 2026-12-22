@@ -5,17 +5,17 @@
   "stage": "experiment",
   "execution": "RUNNING",
   "started": 1797939158.9619806,
-  "heartbeat": 1797939214.9405947,
-  "last_progress": 1797939214.9405947,
+  "heartbeat": 1797939814.9686263,
+  "last_progress": 1797939297.0806246,
   "progress": {
-    "epoch": 6,
-    "step": 136,
-    "loss": 4.327174663543701
+    "epoch": 16,
+    "step": 411,
+    "loss": 3.6286683082580566
   },
   "last_completed": "preflight",
   "usage": {
-    "rss_kib": 1788836,
-    "cpu_seconds": 53.39
+    "rss_kib": 1896548,
+    "cpu_seconds": 652.32
   },
-  "timestamp": 1797939215.7013123
+  "timestamp": 1797939815.8156257
 }
