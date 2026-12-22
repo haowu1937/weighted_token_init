@@ -1,7 +1,7 @@
 {
   "status": "ONLINE",
   "runner_version": "221abaabbb7dd72785c98d0e234f81662ed1d12a",
-  "last_successful_scan": 1797937509.6929026,
+  "last_successful_scan": 1797938111.7314782,
   "current_job_ids": [
     "prm-beauty-norm3-s46-01",
     "prm-beauty-norm3-s49-01"
@@ -11,5 +11,5 @@
   "last_error": null,
   "admission_paused": false,
   "delivery_mode": "branch",
-  "timestamp": 1797937509.6931474
+  "timestamp": 1797938111.7317388
 }
