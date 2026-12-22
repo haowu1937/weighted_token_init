@@ -12,12 +12,16 @@ import beauty_run as base
 WIDTH = 512
 DEPTH = 4
 SEMANTIC_DEPTH = 3
+PRESERVE = False
 SCORES = [f'{m}@{k}' for m in ['recall','ndcg'] for k in (10,100,500)]
 METRICS = SCORES + ['seed','users','targets','catalog','training_steps','loss','shared_items',
                     'beam','delta_hungarian_r10','gpu_peak_mb','weighted_positions',
                     'p4_input_max_abs_change','p4_output_max_abs_change'] + [
     f'p{i}_{key}' for i in range(1,5)
     for key in ('unsupported','target_share','mixed','input_norm','output_norm')]
+NORM_METRICS = ['norm_preserving'] + [
+    f'p{i}_{name}_{key}' for i in range(1,4) for name in ('input','output')
+    for key in ('raw_norm','target_norm','max_norm_error','zero_rows')]
 
 
 def overlap(old, new, width=WIDTH):
@@ -47,13 +51,37 @@ def mix(count, old, fresh):
     return result
 
 
-def semantic_rows(counts, source, fresh):
+def preserve_norm(count, old, averaged):
+    """Scale nonzero supported rows to the weighted mean of source L2 norms."""
+    import numpy as np
+    mass = count.sum(axis=1)
+    target = (count @ np.linalg.norm(old.astype(np.float64),axis=1)) / np.maximum(mass,1)
+    raw = np.linalg.norm(averaged.astype(np.float64),axis=1)
+    active = (mass>0) & (raw>0)
+    result = averaged.copy()
+    result[active] = averaged[active] * (target[active]/raw[active])[:,None]
+    achieved = np.linalg.norm(result.astype(np.float64),axis=1)
+    assert np.isfinite(result).all() and np.array_equal(result[~active],averaged[~active])
+    assert np.allclose(achieved[active],target[active],rtol=1e-6,atol=1e-8)
+    assert np.all((result[active]*averaged[active]).sum(axis=1)>0)
+    return result, dict(raw_norm=float(raw.mean()),
+                        target_norm=float(np.where(active,target,raw).mean()),
+                        max_norm_error=float(np.abs(achieved[active]-target[active]).max(initial=0)),
+                        zero_rows=int(((mass>0)&(raw==0)).sum()))
+
+
+def semantic_rows(counts, source, fresh, preserve=False, report=None, name='input'):
     """Only these slices are written. No averaging or fallback on the suffix."""
     width = counts.shape[1]
     assert counts.shape == (DEPTH,width,width)
     for i in range(SEMANTIC_DEPTH):
         s = slice(i*width,(i+1)*width)
-        yield s, mix(counts[i],source[s],fresh[s])
+        values = mix(counts[i],source[s],fresh[s])
+        if preserve and name!='bias':
+            values, audit = preserve_norm(counts[i],source[s],values)
+            if report is not None:
+                report.update({f'p{i+1}_{name}_{k}':v for k,v in audit.items()})
+        yield s, values
 
 
 def initialize(model, state, data):
@@ -66,6 +94,8 @@ def initialize(model, state, data):
     labels = [str(x) for r in data.eval_samples for x in r['label.ids']]
     codes = np.array([new[x] for x in labels]) % WIDTH
     report = dict(shared_items=len(old),weighted_positions=SEMANTIC_DEPTH)
+    if PRESERVE:
+        report['norm_preserving']=1
     for i, count in enumerate(counts):
         unsupported = count.sum(axis=1)==0
         report[f'p{i+1}_unsupported'] = float(unsupported.mean())
@@ -85,11 +115,15 @@ def initialize(model, state, data):
         for name,p in params:
             if id(p) not in updated:
                 source = p[:size].detach().cpu().numpy().copy()
-                for s,values in semantic_rows(counts,source,fresh[id(p)]):
+                for s,values in semantic_rows(counts,source,fresh[id(p)],PRESERVE,report,name):
                     p[s].copy_(torch.from_numpy(values))
                     assert np.array_equal(p[s].cpu().numpy(),values)
                 assert not np.array_equal(p[:size].cpu().numpy(),source) or name=='bias'
                 updated.add(id(p))
+            elif PRESERVE and name=='output':
+                for i in range(1,4):
+                    for key in ('raw_norm','target_norm','max_norm_error','zero_rows'):
+                        report[f'p{i}_output_{key}']=report[f'p{i}_input_{key}']
             assert p.requires_grad and torch.equal(p[suffix],original[id(p)])
             if name!='bias':
                 report[f'p4_{name}_max_abs_change']=(p[suffix]-original[id(p)]).abs().max().item()
@@ -97,6 +131,12 @@ def initialize(model, state, data):
                     block=p[i*WIDTH:(i+1)*WIDTH]
                     report[f'p{i+1}_{name}_norm']=block.norm(dim=1).mean().item()
     assert len(updated)>=1 and report['p1_mixed']>0
+    if PRESERVE:
+        assert set(NORM_METRICS)<=report.keys()
+        for i in range(1,4):
+            for name in ('input','output'):
+                prefix=f'p{i}_{name}_'
+                assert abs(report[prefix+'norm']-report[prefix+'target_norm'])<1e-5
     base.dump(OUT/'init.json',report)
 
 
@@ -122,11 +162,13 @@ def record(epoch, batch, length, loss):
 
 
 def main():
-    global ROOT, OUT
+    global ROOT, OUT, PRESERVE
     p=argparse.ArgumentParser()
     p.add_argument('--seed',type=int,required=True,choices=range(42,52))
     p.add_argument('--mode',choices=['smoke','study'],required=True)
+    p.add_argument('--init',choices=['weighted','norm'],default='weighted')
     args=p.parse_args()
+    PRESERVE=args.init=='norm'
     seed=args.seed
     smoke=args.mode=='smoke'
     assert not smoke or seed==42
@@ -190,7 +232,7 @@ def main():
     metrics.update({k:row[k] for k in SCORES+['users','targets','catalog','training_steps','loss']})
     metrics.update(seed=seed,beam=500,gpu_peak_mb=torch.cuda.max_memory_allocated()/2**20,
                    delta_hungarian_r10=0 if smoke else row['recall@10']-pin['hungarian'])
-    assert set(metrics)==set(METRICS)
+    assert set(metrics)==set(METRICS+(NORM_METRICS if PRESERVE else []))
     base.dump(OUT/'summary.json',metrics)
 
 

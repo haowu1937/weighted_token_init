@@ -32,3 +32,25 @@ class TestWeighted(unittest.TestCase):
                 np.testing.assert_allclose(new[i],0.4*old[i]+0.6*old[i+1])
                 np.testing.assert_array_equal(new[i+1],fresh[i+1])
             np.testing.assert_array_equal(new[6:],old[6:])
+
+    def test_norm_direction_cancellation_fallback_and_suffix(self):
+        old=np.array([[3,0],[0,4],[-3,0],[0,0]]*4,dtype=np.float32)
+        fresh=np.full_like(old,7)
+        c=np.tile(np.array([[2,3,0,0],[1,0,1,0],[0,0,0,0],[0,1,0,0]]),(4,1,1))
+        for name in ('input','output'):
+            report={}
+            result=old.copy()
+            for s,x in semantic_rows(c,old,fresh,True,report,name):
+                result[s]=x
+            for i in range(3):
+                x=result[4*i:4*i+4]
+                np.testing.assert_allclose(x[0],np.array([1.2,2.4])*3.6/np.hypot(1.2,2.4),rtol=1e-6)
+                np.testing.assert_array_equal(x[1:],[[0,0],[7,7],[0,4]])
+                self.assertEqual(report[f'p{i+1}_{name}_zero_rows'],1)
+                self.assertLess(report[f'p{i+1}_{name}_max_norm_error'],1e-6)
+            np.testing.assert_array_equal(result[12:],old[12:])
+
+    def test_bias_remains_linear(self):
+        c=np.tile(np.array([[1,1],[0,0]]),(4,1,1))
+        for _,x in semantic_rows(c,np.tile([2.,-4.],4),np.zeros(8),True,{},'bias'):
+            np.testing.assert_array_equal(x,[-1.,0.])
