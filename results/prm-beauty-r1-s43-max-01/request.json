@@ -1,0 +1,15 @@
+{
+  "job_id": "prm-beauty-r1-s43-max-01",
+  "code_sha": "f2d67393f6c08bf1a0371d1a9ee0c1bec1912590",
+  "experiment_id": "beauty-letter-r1-max",
+  "schema": 3,
+  "resources": {
+    "cpu": 2,
+    "ram_gb": 8,
+    "disk_gb": 6,
+    "gpu_count": 1,
+    "gpu_memory_gb": 22
+  },
+  "target_server": "aistar-server2",
+  "environment": "frec-gpu"
+}
