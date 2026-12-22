@@ -1,0 +1,7 @@
+{
+  "job": "prm-beauty-r1-s43-top2-01",
+  "execution": "BLOCKED",
+  "request_sha256": "54804a01cff3554263e8e3e7a9fc62987cd0a58f6a57540c3d597ad763f99e29",
+  "reason": "dependency_not_accepted",
+  "timestamp": 1797958696.2538242
+}
