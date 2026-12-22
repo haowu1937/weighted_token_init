@@ -1,15 +1,15 @@
 {
   "status": "ONLINE",
   "runner_version": "221abaabbb7dd72785c98d0e234f81662ed1d12a",
-  "last_successful_scan": 1797979083.4510577,
+  "last_successful_scan": 1797979728.271924,
   "current_job_ids": [
-    "prm-beauty-r1-s44-hungarian3-01",
-    "prm-beauty-r1-s44-max-01"
+    "prm-beauty-r1-s44-max-01",
+    "prm-beauty-r1-s44-top2-01"
   ],
-  "pending_job_count": 2,
+  "pending_job_count": 1,
   "available_assigned_gpus": 0,
   "last_error": null,
   "admission_paused": false,
   "delivery_mode": "branch",
-  "timestamp": 1797979083.4515467
+  "timestamp": 1797979728.2724028
 }
