@@ -1,7 +1,7 @@
 {
   "job": "prm-beauty-norm3-s51-01",
-  "execution": "PENDING",
   "request_sha256": "93803dadcce5fa85d8dd7501d00c119c5e5d10fb6f6d869b87b1279988870791",
-  "reason": "waiting_for_resources",
-  "timestamp": 1797938470.6902907
+  "execution": "CLAIMED",
+  "started": 1797939158.9619806,
+  "timestamp": 1797939191.74502
 }
