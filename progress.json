@@ -1,7 +1,7 @@
 {
   "status": "ONLINE",
   "runner_version": "221abaabbb7dd72785c98d0e234f81662ed1d12a",
-  "last_successful_scan": 1797959566.1429017,
+  "last_successful_scan": 1797960206.2516444,
   "current_job_ids": [
     "prm-beauty-weighted3-s44-01",
     "prm-beauty-weighted3-s45-01"
@@ -11,5 +11,5 @@
   "last_error": null,
   "admission_paused": false,
   "delivery_mode": "branch",
-  "timestamp": 1797959566.143157
+  "timestamp": 1797960206.2521024
 }
