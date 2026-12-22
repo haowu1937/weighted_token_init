@@ -1,7 +1,21 @@
 {
   "job": "prm-beauty-norm3-s48-01",
+  "actual_sha": "a8cc2ed6ccfbd12a5458c9c68a5cfc56e57a24be",
   "request_sha256": "f421c27de56d32d046b4ec882e99c9f4212fba24c2b8d7befce4c5b2676088a4",
-  "execution": "CLAIMED",
+  "stage": "experiment",
+  "execution": "RUNNING",
   "started": 1797955166.5363564,
-  "timestamp": 1797955216.8188283
+  "heartbeat": 1797955239.3689322,
+  "last_progress": 1797955239.3689322,
+  "progress": {
+    "epoch": 8,
+    "step": 188,
+    "loss": 4.093594074249268
+  },
+  "last_completed": "preflight",
+  "usage": {
+    "rss_kib": 1785640,
+    "cpu_seconds": 71.14
+  },
+  "timestamp": 1797955261.4626524
 }
