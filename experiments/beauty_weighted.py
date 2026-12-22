@@ -13,6 +13,9 @@ WIDTH = 512
 DEPTH = 4
 SEMANTIC_DEPTH = 3
 PRESERVE = False
+HUNGARIAN = False
+MAX_NUM = 0
+ROUND_METRICS = ['hungarian3','max_num'] + [f'p{i}_sources_max' for i in range(1,4)]
 SCORES = [f'{m}@{k}' for m in ['recall','ndcg'] for k in (10,100,500)]
 METRICS = SCORES + ['seed','users','targets','catalog','training_steps','loss','shared_items',
                     'beam','delta_hungarian_r10','gpu_peak_mb','weighted_positions',
@@ -39,6 +42,40 @@ def overlap(old, new, width=WIDTH):
         np.add.at(counts[i], (after[:,i],before[:,i]), 1)
     assert (counts.sum(axis=(1,2)) == len(keys)).all()
     return counts
+
+
+def truncate(count, k):
+    """Keep up to k positive sources, breaking ties by ascending old ID."""
+    import numpy as np
+    assert 1 <= k <= count.shape[1]
+    keep = np.argsort(-count, axis=1, kind='stable')[:, :k]
+    result = np.zeros_like(count)
+    np.put_along_axis(result, keep, np.take_along_axis(count, keep, axis=1), axis=1)
+    return result
+
+
+def permutation(counts):
+    import numpy as np
+    from scipy.optimize import linear_sum_assignment
+    width = counts.shape[1]
+    perm = np.arange(DEPTH * width)
+    for i in range(SEMANTIC_DEPTH):
+        new, old = linear_sum_assignment(counts[i], maximize=True)
+        perm[i*width + new] = i*width + old
+    assert np.unique(perm).size == perm.size
+    return perm.tolist()
+
+
+def prepare_hungarian():
+    # Compute on the same allowed catalog as weighted initialization.
+    perm = permutation(overlap(catalog(8), catalog(9)))
+    folder = ROOT/'temp_files/results_beauty/0-9TR_9-10TE/rqvae-collab'
+    for name in ('all_clusters_colisionless.json','only_0-8TR_clusters_colisionless.json'):
+        data = json.loads((folder/name).read_text())
+        aligned = {key:[perm[x] for x in sid] for key,sid in data.items()}
+        assert all(aligned[key][-1] == sid[-1] for key,sid in data.items())
+        base.dump(folder/('hungarian_to_0-8TR_9-10TE_'+name),aligned)
+    base.dump(OUT/'permutation.json',perm)
 
 
 def mix(count, old, fresh):
@@ -94,6 +131,9 @@ def initialize(model, state, data):
     labels = [str(x) for r in data.eval_samples for x in r['label.ids']]
     codes = np.array([new[x] for x in labels]) % WIDTH
     report = dict(shared_items=len(old),weighted_positions=SEMANTIC_DEPTH)
+    if MAX_NUM or HUNGARIAN:
+        report.update(max_num=MAX_NUM,hungarian3=int(HUNGARIAN),
+                      weighted_positions=0 if HUNGARIAN else SEMANTIC_DEPTH)
     if PRESERVE:
         report['norm_preserving']=1
     for i, count in enumerate(counts):
@@ -101,6 +141,12 @@ def initialize(model, state, data):
         report[f'p{i+1}_unsupported'] = float(unsupported.mean())
         report[f'p{i+1}_target_share'] = float(unsupported[codes[:,i]].mean())
         report[f'p{i+1}_mixed'] = int(((count>0).sum(axis=1)>1).sum())
+        if i < SEMANTIC_DEPTH and (MAX_NUM or HUNGARIAN):
+            if MAX_NUM:
+                counts[i] = truncate(count,MAX_NUM)
+            report[f'p{i+1}_sources_max'] = 1 if HUNGARIAN else int((counts[i]>0).sum(axis=1).max())
+    if MAX_NUM:
+        np.save(OUT/'selected_counts.npy', counts[:SEMANTIC_DEPTH])
     inp, head = model.model.get_input_embeddings(), model.model.get_output_embeddings()
     params = [('input',inp.weight),('output',head.weight)]
     if head.bias is not None:
@@ -113,7 +159,10 @@ def initialize(model, state, data):
     updated = set()
     with torch.no_grad():
         for name,p in params:
-            if id(p) not in updated:
+            if HUNGARIAN:
+                # The data loader already applied the bijection. Reuse all rows.
+                updated.add(id(p))
+            elif id(p) not in updated:
                 source = p[:size].detach().cpu().numpy().copy()
                 for s,values in semantic_rows(counts,source,fresh[id(p)],PRESERVE,report,name):
                     p[s].copy_(torch.from_numpy(values))
@@ -162,13 +211,18 @@ def record(epoch, batch, length, loss):
 
 
 def main():
-    global ROOT, OUT, PRESERVE
+    global ROOT, OUT, PRESERVE, HUNGARIAN, MAX_NUM
     p=argparse.ArgumentParser()
     p.add_argument('--seed',type=int,required=True,choices=range(42,52))
     p.add_argument('--mode',choices=['smoke','study'],required=True)
-    p.add_argument('--init',choices=['weighted','norm'],default='weighted')
+    p.add_argument('--init',choices=['weighted','norm','hungarian3'],default='weighted')
+    p.add_argument('--max_num',type=int,choices=range(WIDTH+1),default=0)
     args=p.parse_args()
     PRESERVE=args.init=='norm'
+    HUNGARIAN=args.init=='hungarian3'
+    MAX_NUM=args.max_num
+    if HUNGARIAN and MAX_NUM:
+        p.error('Hungarian matching does not use max_num')
     seed=args.seed
     smoke=args.mode=='smoke'
     assert not smoke or seed==42
@@ -215,7 +269,9 @@ def main():
     cfg.training.num_epochs=1 if smoke else 16
     cfg.training.valid_batch_size=4
     cfg.model.num_beams=cfg.model.top_k=500
-    cfg.finetune.matching_method='none'
+    if HUNGARIAN:
+        prepare_hungarian()
+    cfg.finetune.matching_method='hungarian' if HUNGARIAN else 'none'
     cfg.finetune.rqvae_train_parts=[0,9]
     assert cfg.training.train_batch_size==256 and float(cfg.training.lr)==1e-4
     assert list(cfg.finetune.allowed_items_parts)==[0,8] and list(cfg.finetune.sid_retriever_gap_parts)==[8,9]
@@ -232,7 +288,8 @@ def main():
     metrics.update({k:row[k] for k in SCORES+['users','targets','catalog','training_steps','loss']})
     metrics.update(seed=seed,beam=500,gpu_peak_mb=torch.cuda.max_memory_allocated()/2**20,
                    delta_hungarian_r10=0 if smoke else row['recall@10']-pin['hungarian'])
-    assert set(metrics)==set(METRICS+(NORM_METRICS if PRESERVE else []))
+    assert set(metrics)==set(METRICS+(NORM_METRICS if PRESERVE else [])+
+                             (ROUND_METRICS if MAX_NUM or HUNGARIAN else []))
     base.dump(OUT/'summary.json',metrics)
 
 

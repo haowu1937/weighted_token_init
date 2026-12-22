@@ -54,3 +54,43 @@ class TestWeighted(unittest.TestCase):
         c=np.tile(np.array([[1,1],[0,0]]),(4,1,1))
         for _,x in semantic_rows(c,np.tile([2.,-4.],4),np.zeros(8),True,{},'bias'):
             np.testing.assert_array_equal(x,[-1.,0.])
+
+
+class RoundOne(unittest.TestCase):
+    def test_limit_reuse_ties_and_norm(self):
+        from experiments.beauty_weighted import truncate, preserve_norm
+        c=np.array([[4,4,4],[5,6,9],[0,0,0]])
+        old=np.array([[3.,0.],[0.,4.],[5.,0.]])
+        single=truncate(c,1)
+        np.testing.assert_array_equal(single,[[4,0,0],[0,0,9],[0,0,0]])
+        self.assertEqual(truncate(np.array([[6,1],[4,2]]),1).tolist(),[[6,0],[4,0]])
+        two=truncate(c,2)
+        np.testing.assert_array_equal(two,[[4,4,0],[0,6,9],[0,0,0]])
+        raw=mix(two,old,np.ones_like(old))
+        np.testing.assert_allclose(raw,[[1.5,2],[3,1.6],[1,1]])
+        y,_=preserve_norm(two,old,raw)
+        np.testing.assert_allclose(np.linalg.norm(y,axis=1),[3.5,4.6,np.sqrt(2)])
+
+    def test_hungarian_relabels_both_maps_only(self):
+        from experiments import beauty_weighted as w
+        import tempfile,json
+        from pathlib import Path
+        from unittest.mock import patch
+        c=np.tile([[6,5],[5,0]],(4,1,1))
+        self.assertEqual(w.permutation(c),[1,0,3,2,5,4,6,7])
+        with tempfile.TemporaryDirectory() as d, patch.object(w,'ROOT',Path(d),create=True), \
+                patch.object(w,'OUT',Path(d),create=True):
+            for n in (8,9):
+                folder=Path(d)/f'temp_files/results_beauty/0-{n}TR_9-10TE/rqvae-collab'
+                folder.mkdir(parents=True)
+                x=int(n==9)
+                data={'a':[x,512+x,1024+x,1536],'b':[1-x,513-x,1025-x,1537]}
+                names=['only_0-8TR_clusters_colisionless.json','all_clusters_colisionless.json']
+                for name in names:
+                    (folder/name).write_text(json.dumps(data))
+            w.prepare_hungarian()
+            for name in names:
+                result=json.loads((folder/('hungarian_to_0-8TR_9-10TE_'+name)).read_text())
+                self.assertEqual(result['a'],[0,512,1024,1536])
+                self.assertEqual(result['b'],[1,513,1025,1537])
+                self.assertEqual(json.loads((folder/name).read_text()),data)
