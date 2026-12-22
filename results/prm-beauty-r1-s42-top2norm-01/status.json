@@ -1,0 +1,22 @@
+{
+  "job": "prm-beauty-r1-s42-top2norm-01",
+  "actual_sha": "f2d67393f6c08bf1a0371d1a9ee0c1bec1912590",
+  "request_sha256": "88c9ba8811165c2cc6a1873294c09e0498f5f36a955e17ea35a265f56e0aa22b",
+  "stage": "verify",
+  "execution": "COMPLETED",
+  "started": 1797971635.2648225,
+  "ended": 1797973523.2695162,
+  "heartbeat": 1797973523.2695165,
+  "last_progress": 1797971775.0525863,
+  "progress": {
+    "epoch": 16,
+    "step": 411,
+    "loss": 3.407433032989502
+  },
+  "exit_code": 0,
+  "last_completed": "verify",
+  "usage": {
+    "rss_kib": 1896148,
+    "cpu_seconds": 1884.65
+  }
+}
