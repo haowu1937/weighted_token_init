@@ -1,0 +1,10 @@
+{
+  "output/summary.json": {
+    "sha256": "4891989fd6f1ee9f8349f34d5334d55a71eb78c6cee806715df8a149c7421834",
+    "bytes": 1157
+  },
+  "output/checkpoint.pt": {
+    "sha256": "95bd0fac4872fb5bb1e2fe617f5ef550d503642790f08fe4942807d20deeb748",
+    "bytes": 125155867
+  }
+}
