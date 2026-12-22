@@ -1,0 +1,5 @@
+{
+  "runner": "221abaabbb7dd72785c98d0e234f81662ed1d12a",
+  "python": "3.10.18",
+  "gpu_count": 1
+}
