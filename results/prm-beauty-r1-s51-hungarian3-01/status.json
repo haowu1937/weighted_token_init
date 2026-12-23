@@ -1,0 +1,22 @@
+{
+  "job": "prm-beauty-r1-s51-hungarian3-01",
+  "actual_sha": "f2d67393f6c08bf1a0371d1a9ee0c1bec1912590",
+  "request_sha256": "16323096bf4f8cdc5bdf38a27845ac6180cd9224c43aa0e8919d4e2cacd87d9c",
+  "stage": "verify",
+  "execution": "COMPLETED",
+  "started": 1798053680.9677317,
+  "ended": 1798055592.4254193,
+  "heartbeat": 1798055592.4254196,
+  "last_progress": 1798053820.3445976,
+  "progress": {
+    "epoch": 16,
+    "step": 411,
+    "loss": 3.428818702697754
+  },
+  "exit_code": 0,
+  "last_completed": "verify",
+  "usage": {
+    "rss_kib": 1905740,
+    "cpu_seconds": 1909.4
+  }
+}
