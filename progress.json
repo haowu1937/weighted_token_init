@@ -5,7 +5,7 @@
   "stage": "experiment",
   "execution": "RUNNING",
   "started": 1798046543.027908,
-  "heartbeat": 1798047414.6346018,
+  "heartbeat": 1798048030.5006049,
   "last_progress": 1798046681.416591,
   "progress": {
     "epoch": 16,
@@ -15,7 +15,7 @@
   "last_completed": "preflight",
   "usage": {
     "rss_kib": 1888504,
-    "cpu_seconds": 867.91
+    "cpu_seconds": 1481.53
   },
-  "timestamp": 1798047423.8690581
+  "timestamp": 1798048038.7565427
 }
