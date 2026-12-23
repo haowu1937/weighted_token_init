@@ -1,0 +1,7 @@
+{
+  "job": "prm-beauty-r1-s49-max-01",
+  "execution": "PENDING",
+  "request_sha256": "5af2edac7c839eacab66ffa9eb43893d7778e610f5e78d741d951259b5a283cb",
+  "reason": "waiting_for_resources",
+  "timestamp": 1798029605.7126198
+}
