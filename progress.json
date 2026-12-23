@@ -1,7 +1,7 @@
 {
   "status": "ONLINE",
   "runner_version": "221abaabbb7dd72785c98d0e234f81662ed1d12a",
-  "last_successful_scan": 1798042964.0918674,
+  "last_successful_scan": 1798043586.3971984,
   "current_job_ids": [
     "prm-beauty-r1-s48-hungarian3-01",
     "prm-beauty-r1-s48-max-01"
@@ -11,5 +11,5 @@
   "last_error": null,
   "admission_paused": false,
   "delivery_mode": "branch",
-  "timestamp": 1798042964.0924237
+  "timestamp": 1798043586.397796
 }
