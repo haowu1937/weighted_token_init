@@ -1,7 +1,7 @@
 {
   "job": "prm-beauty-r1-s49-hungarian3-01",
-  "execution": "PENDING",
   "request_sha256": "45300391c3cb4fa3ae8c17582f119d560510d17e42ab99c0d4fc024bb4f50306",
-  "reason": "waiting_for_resources",
-  "timestamp": 1798045314.0050402
+  "execution": "CLAIMED",
+  "started": 1798045850.8139665,
+  "timestamp": 1798045870.5807612
 }
