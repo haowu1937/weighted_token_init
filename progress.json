@@ -1,12 +1,12 @@
 {
   "status": "ONLINE",
   "runner_version": "221abaabbb7dd72785c98d0e234f81662ed1d12a",
-  "last_successful_scan": 1798119389.1571586,
+  "last_successful_scan": 1798119989.1744049,
   "current_job_ids": [],
   "pending_job_count": 0,
   "available_assigned_gpus": 2,
   "last_error": null,
   "admission_paused": false,
   "delivery_mode": "branch",
-  "timestamp": 1798119389.157532
+  "timestamp": 1798119989.1747887
 }
