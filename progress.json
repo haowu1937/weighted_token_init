@@ -1,12 +1,12 @@
 {
   "status": "ATTENTION",
   "runner_version": "221abaabbb7dd72785c98d0e234f81662ed1d12a",
-  "last_successful_scan": 1798355558.6481068,
+  "last_successful_scan": 1798356218.6561463,
   "current_job_ids": [],
   "pending_job_count": 0,
   "available_assigned_gpus": 0,
   "last_error": "gpu_query",
   "admission_paused": false,
   "delivery_mode": "branch",
-  "timestamp": 1798355558.6484594
+  "timestamp": 1798356218.6565058
 }
